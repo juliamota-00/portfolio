@@ -10,6 +10,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:'DM Sans',system-ui,sans-serif;color:#2d1a22;background:#fff0f5}
 header{background:#1a1216;padding:18px 24px}
 header a{font-family:'Playfair Display',serif;font-size:20px;color:#f3b6c8;text-decoration:none}
@@ -21,6 +22,10 @@ p.sub{margin:8px 0 24px;color:#6b3a52;font-size:15px}
 label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
 input{width:100%;padding:12px 14px;border:1px solid #e7a9bd;border-radius:12px;font:inherit;font-size:16px;background:#fffafb}
 input:focus{outline:2px solid #c92f6c;outline-offset:1px;border-color:#c92f6c}
+.senha-wrap{position:relative}
+.senha-wrap input{padding-right:48px}
+.olho{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:6px 8px;background:none;color:#6b3a52;font-size:18px;line-height:1}
+.olho:hover{background:none;color:#a3235a}
 button{width:100%;margin-top:22px;padding:14px;border:none;border-radius:999px;background:#c92f6c;color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
 button:hover{background:#a3235a}
 button:disabled{opacity:.6;cursor:wait}
@@ -38,14 +43,29 @@ footer a{color:#a3235a}
 <form class="card" id="form" novalidate>
   <h1 id="titulo">Entrar no <em>painel</em></h1>
   <p class="sub" id="sub">Área privada. Só a dona tem acesso.</p>
-  <label for="email">E-mail</label>
-  <input id="email" type="email" autocomplete="username" required>
-  <label for="senha">Senha</label>
-  <input id="senha" type="password" autocomplete="current-password" minlength="8" required>
-  <div id="bloco2" hidden>
-    <label for="senha2">Repita a senha</label>
-    <input id="senha2" type="password" autocomplete="new-password" minlength="8">
+
+  <div id="campos-login">
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="username">
+    <label for="senha">Senha</label>
+    <div class="senha-wrap">
+      <input id="senha" type="password" autocomplete="current-password" minlength="8">
+      <button type="button" class="olho" id="ver-senha" aria-label="Mostrar senha">👁</button>
+    </div>
+    <div id="bloco2" hidden>
+      <label for="senha2">Repita a senha</label>
+      <input id="senha2" type="password" autocomplete="new-password" minlength="8">
+    </div>
+    <button type="button" class="link" id="esqueci">Esqueci minha senha</button>
   </div>
+
+  <div id="campos-recuperar" hidden>
+    <label for="nova">Nova senha</label>
+    <input id="nova" type="password" autocomplete="new-password" minlength="8">
+    <label for="nova2">Repita a nova senha</label>
+    <input id="nova2" type="password" autocomplete="new-password" minlength="8">
+  </div>
+
   <button type="submit" id="btn">Entrar</button>
   <button type="button" class="link" id="trocar">Primeiro acesso? Criar minha senha</button>
   <div class="msg" id="msg" role="status" aria-live="polite"></div>
@@ -56,34 +76,88 @@ footer a{color:#a3235a}
 (async function () {
   const $ = id => document.getElementById(id);
   const msg = (t, tipo) => { $('msg').textContent = t; $('msg').className = 'msg ' + (tipo || ''); };
-  let criando = false, client;
+
+  // Link do e-mail de redefinição: abre na tela de nova senha, sem mandar direto ao painel
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const params = new URLSearchParams(location.search);
+  let modo = (params.get('redefinir') === '1' || hash.get('type') === 'recovery') ? 'recuperar' : 'entrar';
+  let client = null;
+
+  function desenhar() {
+    const rec = modo === 'recuperar', cria = modo === 'criar';
+    $('campos-login').hidden = rec;
+    $('campos-recuperar').hidden = !rec;
+    $('bloco2').hidden = !cria;
+    $('trocar').hidden = rec;
+    $('esqueci').hidden = cria || rec;
+    $('titulo').innerHTML = rec ? 'Nova <em>senha</em>' : cria ? 'Criar <em>senha</em>' : 'Entrar no <em>painel</em>';
+    $('sub').textContent = rec ? 'Escolha uma senha nova para a sua conta.'
+      : cria ? 'Só na primeira vez. Use o seu e-mail pessoal e uma senha forte (mín. 8 caracteres).'
+      : 'Área privada. Só a dona tem acesso.';
+    $('btn').textContent = rec ? 'Salvar nova senha' : cria ? 'Criar conta' : 'Entrar';
+    $('trocar').textContent = cria ? 'Já tenho senha. Entrar' : 'Primeiro acesso? Criar minha senha';
+    $('senha').autocomplete = cria ? 'new-password' : 'current-password';
+    msg('');
+  }
+  desenhar();
+
   try {
     const cfg = await fetch('/api/config', { cache: 'no-store' }).then(r => r.json());
     if (!cfg.url || !cfg.key) throw new Error();
     client = supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true } });
+    client.auth.onAuthStateChange((evt) => {
+      if (evt === 'PASSWORD_RECOVERY') { modo = 'recuperar'; desenhar(); }
+    });
     const { data } = await client.auth.getSession();
-    if (data.session) { location.replace('/painel/'); return; }
-  } catch (e) { msg('O banco ainda não está configurado no site.', 'erro'); }
+    if (data.session && modo === 'entrar') { location.replace('/painel/'); return; }
+  } catch (e) {
+    msg('O banco ainda não está configurado no site.', 'erro');
+  }
+
+  $('ver-senha').onclick = () => {
+    const c = $('senha');
+    c.type = c.type === 'password' ? 'text' : 'password';
+  };
 
   $('trocar').onclick = () => {
-    criando = !criando;
-    $('bloco2').hidden = !criando;
-    $('titulo').innerHTML = criando ? 'Criar <em>senha</em>' : 'Entrar no <em>painel</em>';
-    $('sub').textContent = criando ? 'Só na primeira vez. Use o seu e-mail pessoal e uma senha forte (mín. 8 caracteres).' : 'Área privada. Só a dona tem acesso.';
-    $('btn').textContent = criando ? 'Criar conta' : 'Entrar';
-    $('trocar').textContent = criando ? 'Já tenho senha. Entrar' : 'Primeiro acesso? Criar minha senha';
-    $('senha').autocomplete = criando ? 'new-password' : 'current-password';
-    msg('');
+    modo = modo === 'criar' ? 'entrar' : 'criar';
+    desenhar();
+  };
+
+  $('esqueci').onclick = async () => {
+    const email = $('email').value.trim().toLowerCase();
+    if (!email) { msg('Digite seu e-mail primeiro.', 'erro'); return; }
+    if (!client) { msg('O banco ainda não está configurado no site.', 'erro'); return; }
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: 'https://juliamota.vercel.app/entrar/?redefinir=1'
+    });
+    msg(error ? 'Não consegui enviar o e-mail. Tente de novo.'
+              : 'Se o e-mail estiver cadastrado, você vai receber um link para criar uma senha nova.',
+        error ? 'erro' : 'ok');
   };
 
   $('form').onsubmit = async ev => {
     ev.preventDefault();
-    const email = $('email').value.trim().toLowerCase(), senha = $('senha').value;
-    if (!email || senha.length < 8) { msg('Preencha o e-mail e uma senha com pelo menos 8 caracteres.', 'erro'); return; }
-    if (criando && senha !== $('senha2').value) { msg('As duas senhas não são iguais.', 'erro'); return; }
-    $('btn').disabled = true; msg(criando ? 'Preparando o banco e criando sua conta…' : 'Entrando…');
+    if (!client) { msg('O banco ainda não está configurado no site.', 'erro'); return; }
+    $('btn').disabled = true;
     try {
-      if (criando) {
+      if (modo === 'recuperar') {
+        const n1 = $('nova').value, n2 = $('nova2').value;
+        if (n1.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.');
+        if (n1 !== n2) throw new Error('As duas senhas não são iguais.');
+        const { error } = await client.auth.updateUser({ password: n1 });
+        if (error) throw new Error(error.message);
+        msg('Senha criada! Abrindo o painel…', 'ok');
+        location.replace('/painel/');
+        return;
+      }
+
+      const email = $('email').value.trim().toLowerCase(), senha = $('senha').value;
+      if (!email || senha.length < 8) throw new Error('Preencha o e-mail e uma senha com pelo menos 8 caracteres.');
+      if (modo === 'criar' && senha !== $('senha2').value) throw new Error('As duas senhas não são iguais.');
+
+      msg(modo === 'criar' ? 'Preparando o banco e criando sua conta…' : 'Entrando…');
+      if (modo === 'criar') {
         const r = await fetch('/api/setup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: senha }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.erro || 'Não consegui criar a conta.');
@@ -92,7 +166,10 @@ footer a{color:#a3235a}
       if (error) throw new Error(error.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.' : error.message);
       msg('Tudo certo! Abrindo o painel…', 'ok');
       location.replace('/painel/');
-    } catch (e) { msg(e.message, 'erro'); $('btn').disabled = false; }
+    } catch (e) {
+      msg(e.message, 'erro');
+      $('btn').disabled = false;
+    }
   };
 })();
 </script>
