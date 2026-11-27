@@ -131,7 +131,7 @@ footer a{color:#a3235a}
     const { error } = await client.auth.resetPasswordForEmail(email, {
       redirectTo: 'https://juliamota.vercel.app/entrar/?redefinir=1'
     });
-      msg(error ? 'Erro: ' + error.message '
+    msg(error ? 'Não consegui enviar o e-mail. Tente de novo.'
               : 'Se o e-mail estiver cadastrado, você vai receber um link para criar uma senha nova.',
         error ? 'erro' : 'ok');
   };
