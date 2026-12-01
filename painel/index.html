@@ -455,6 +455,26 @@ footer a { color: var(--gold); text-decoration: none; }
 .btn-ghost, .btn-primary { border-radius: 999px; padding-left: 1rem; padding-right: 1rem; }
 .btn-icon { border-radius: 50%; }
 .postit-date { font-size: 0.62rem; color: var(--muted); letter-spacing: 0.06em; margin-top: 0.1rem; }
+/* ANOTAÇÕES · visão de páginas (estilo OneNote) */
+.pages-view { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.pages-list { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem; position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+.page-item { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; background: none; border: none; border-left: 3px solid transparent; border-radius: 6px; padding: 0.6rem 0.75rem; cursor: pointer; font-family: inherit; color: var(--text); }
+.page-item:hover { background: var(--bg); }
+.page-item.active { background: var(--card); border-left-color: var(--gold); }
+.page-item-title { font-family: 'Playfair Display', serif; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-item-snip { font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-item-date { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.05em; }
+.page-editor .postit { transform: none; padding: 1.75rem 2.25rem 1.5rem; border-radius: 8px; min-height: 72vh; box-shadow: 0 1px 2px rgba(120,40,70,0.08), 0 10px 24px -14px rgba(120,40,70,0.35); }
+.page-editor .postit:hover, .page-editor .postit:focus-within { transform: none; }
+.page-editor .postit::before { display: none; }
+.page-editor .postit-title { font-size: 1.7rem; }
+.page-editor .postit-body.rt { max-height: none; min-height: 58vh; font-size: 1.02rem; line-height: 1.75; }
+@media (max-width: 900px) {
+  .pages-view { grid-template-columns: 1fr; }
+  .pages-list { position: static; max-height: 200px; }
+  .page-editor .postit { padding: 1.2rem 1.1rem; min-height: 50vh; }
+  .page-editor .postit-title { font-size: 1.35rem; }
+}
 </style>
 </head>
 <body>
@@ -1369,6 +1389,7 @@ const DICAS = {
 };
 let boardAtual = 'trabalho';
 let cicloAberto = false;
+let notaSelId = null; // página aberta na visão de anotações
 let kindAtual = 'lista'; // 'lista' = post-it de tarefas · 'texto' = anotação livre (contatos etc.)
 const uid = () => state.seq++;
 const nota = id => state.notes.find(n => n.id === id);
@@ -1385,6 +1406,7 @@ async function novaNota(titulo) {
   const usadas = state.notes.filter(n => n.board === boardAtual).length;
   const n = { id: uid(), board: boardAtual, kind: kindAtual, body: '', title: titulo || '', color: NOTE_COLORS[usadas % NOTE_COLORS.length][0], important: false, items: [], created: Date.now() };
   state.notes.push(n);
+  if (kindAtual === 'texto') notaSelId = n.id;
   document.getElementById('notes-important').checked = false;
   document.getElementById('notes-search').value = '';
   await persistir();
@@ -1456,6 +1478,7 @@ function irCalendario(sd) { const q = parseIso(sd); calY = q.y; calM = q.m; calS
 function abrirNota(id) {
   const n = nota(id); if (!n) return;
   boardAtual = n.board; kindAtual = n.kind === 'texto' ? 'texto' : 'lista';
+  if (kindAtual === 'texto') notaSelId = id;
   document.getElementById('notes-search').value = ''; document.getElementById('notes-important').checked = false;
   abrirAba('anotacoes');
   const el = document.querySelector(`[data-note="${id}"]`);
@@ -1484,6 +1507,17 @@ function setTipoNota(k) {
   kindAtual = k;
   if (k === 'folha' && !state.notes.some(n => n.kind === 'folha' && n.board === boardAtual)) { const f = state.notes.find(n => n.kind === 'folha'); if (f) boardAtual = f.board; }
   renderNotas();
+}
+function selNota(id) { notaSelId = id; renderNotas(); }
+function renderPaginas(lista) {
+  if (!lista.some(n => n.id === notaSelId)) notaSelId = lista[0].id;
+  const sel = lista.find(n => n.id === notaSelId);
+  const nl = String.fromCharCode(10);
+  const itens = lista.map(n => `<button class="page-item ${n.id === notaSelId ? 'active' : ''}" onclick="selNota(${n.id})">
+      <span class="page-item-title">${n.important ? '★ ' : ''}${esc(n.title || 'Sem título')}</span>
+      <span class="page-item-snip">${esc((n.body || '').split(nl)[0] || 'Vazia')}</span>
+      <span class="page-item-date">${n.created ? dataNota(n.created) : ''}</span></button>`).join('');
+  return `<div class="pages-view"><aside class="pages-list" aria-label="Páginas">${itens}</aside><section class="page-editor">${htmlTexto(sel)}</section></div>`;
 }
 function irNotas(k) { kindAtual = k; abrirAba('anotacoes'); }
 async function converterNota(id) {
@@ -1529,7 +1563,11 @@ function renderNotas() {
     (!txt || n.title.toLowerCase().includes(txt) || (n.body || '').toLowerCase().includes(txt) || n.items.some(i => i.text.toLowerCase().includes(txt))))
     .sort((a, b) => (b.important - a.important) || (b.created - a.created));
   const total = state.notes.filter(n => n.board === boardAtual && (n.kind || 'lista') === kindAtual).length;
-  document.getElementById('notes-grid').innerHTML = lista.length ? lista.map(htmlNota).join('')
+  const grid = document.getElementById('notes-grid');
+  const paginas = kindAtual === 'texto' && lista.length > 0;
+  grid.classList.toggle('notes-grid', !paginas);
+  grid.classList.toggle('pages-host', paginas);
+  grid.innerHTML = paginas ? renderPaginas(lista) : lista.length ? lista.map(htmlNota).join('')
     : `<div class="notes-empty">${total ? 'Nenhuma nota com esse filtro.' : `${kindAtual === 'texto' ? 'Nenhuma anotação' : 'Nenhuma nota'} em ${BOARDS[boardAtual]} ainda.<br>${DICAS[boardAtual]}`}
         ${total ? '' : `<div class="form-actions"><button class="btn-primary" onclick="novaNota()">+ Nova nota</button>${boardAtual === 'casa' ? '<button class="btn-ghost" onclick="novaNota(\'Lista de compras\')">Lista de compras</button>' : ''}</div>`}</div>`;
   const p = pendentes(boardAtual);
