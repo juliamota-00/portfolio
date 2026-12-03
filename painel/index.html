@@ -2426,6 +2426,7 @@ function renderTudo() {
   if (aba === 'dados') { setHeader('Configurações', 'Dados e <em>ajustes</em>'); renderConfig(); return; }
   if (aba === 'marmitas') { setHeader('Alimentação', 'Minhas <em>Marmitas</em>'); renderMarmitas(); return; }
   if (aba === 'treinos') { setHeader('Hábitos', 'Meus <em>Treinos</em>'); renderAcademia(); renderCorridas(); renderHab(); return; }
+  if (aba === 'guarda-roupa') { setHeader('Armário', 'Meu <em>Guarda-roupa</em>'); return; }
   if (aba === 'visao-geral') { setHeader('Resumo', 'Minha <em>Visão Geral</em>'); renderInicio(); renderPomodoro(); return; }
   setHeader(`Gestão pessoal · ${ano}`, 'Minhas <em>Finanças</em>');
   if (aba === 'financas') renderVisaoGeral();
