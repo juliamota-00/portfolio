@@ -297,8 +297,9 @@
   .gr-bloco{background:var(--surface,#fff);border:1px solid var(--border,#f5c0d0);border-radius:8px;padding:1.1rem 1.25rem;margin-bottom:1.1rem}
   .gr-bloco h3{font-family:'Playfair Display',serif;font-weight:400;font-size:1.05rem;margin:0 0 .6rem}
   .gr-nota{font-size:.82rem;color:var(--muted,#8a4a6a);margin:.2rem 0 .6rem}
-  .gr-linha{display:grid;grid-template-columns:7rem 6rem 1fr;gap:.5rem;padding:.4rem 0;border-bottom:1px solid var(--border,#f5c0d0);font-size:.9rem;align-items:baseline}
+  .gr-linha{display:grid;grid-template-columns:6rem 11rem 1fr;gap:.5rem;padding:.4rem 0;border-bottom:1px solid var(--border,#f5c0d0);font-size:.9rem;align-items:baseline}
   .gr-linha:last-child{border-bottom:none}
+  .gr-linha span{white-space:nowrap}
   .gr-linha small{color:var(--muted,#8a4a6a)}
   .gr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.6rem}
   .gr-bloco label{display:flex;flex-direction:column;gap:.25rem;font-size:.82rem}
