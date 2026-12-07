@@ -884,6 +884,17 @@ const Store = {
 const MESES = ['Jan','Fev','Mar','Abr','Maio','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const MESES_LONGOS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const CATEGORIAS_BASE = ['Renda','Moradia','Alimentação','Transporte','Saúde','Lazer','Presentes','Beleza e cuidados','Roupas e acessórios','Pets','Fixos Digitais','Financeiro','Projetos','Casa','Investimentos','Geral'];
+// Subcategorias: guardadas como "Pai › Sub" na própria categoria do lançamento (sem mudar o formato dos dados).
+const SUBCATEGORIAS = {
+  'Moradia': ['Aluguel e CDHU', 'Condomínio', 'Luz', 'Água', 'Gás', 'IPTU', 'Internet'],
+  'Saúde': ['Plano de saúde', 'Farmácia', 'Consultas e exames'],
+  'Alimentação': ['Mercado', 'Restaurantes e delivery', 'Padaria e feira'],
+  'Transporte': ['Combustível', 'Aplicativos', 'Estacionamento', 'Ônibus e metrô', 'IPVA e seguro'],
+  'Pets': ['Ração', 'Areia e higiene', 'Veterinário'],
+  'Fixos Digitais': ['Streaming', 'Celular', 'Software']
+};
+const SEP_SUB = ' › ';
+const paiDe = c => String(c || '').split(SEP_SUB)[0];
 
 const novoEstado = () => ({ versao: 3, entries: [], nextId: 1, notes: [], events: [], seq: 1, ciclo: {}, caixa: caixaPadrao(), orc: { limites: {} }, metas: [], pomo: {}, bancoVistos: {}, regras: {}, salario: salarioPadrao(), beneficios: {}, assin: { ignorar: {} }, treino: { academia: {} } });
 let state = novoEstado();
@@ -897,7 +908,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const doAno = () => state.entries.filter(e => e.ano === ano);
 const doPeriodo = mf => mf === 'all' ? doAno() : doAno().filter(e => e.mes === Number(mf));
 const isDebito = e => e.payment === 'debito' || e.payment === 'pix';
-const categorias = () => [...new Set([...CATEGORIAS_BASE, ...state.entries.map(e => e.categoria)])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+const categorias = () => [...new Set([...CATEGORIAS_BASE, ...Object.entries(SUBCATEGORIAS).flatMap(([p, subs]) => subs.map(x => p + SEP_SUB + x)), ...state.entries.map(e => e.categoria)])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
 async function persistir() {
   const ok = await Store.save(state);
@@ -911,7 +922,13 @@ async function persistir() {
 // ═══════════════════════════════════════════════
 const REGRAS = [
   [/sal[aá]rio|pr[oó]-?labore|vale transporte|reembolso|rendimento|freela|recebi/i, { tipo: 'entrada', categoria: 'Renda', fixo: 'fixo' }],
-  [/aluguel|condom|financiamento|cdhu|enel|eletropaulo|sabesp|comg[aá]s|presta[cç][aã]o da casa|\bluz\b|energia|[aá]gua|\bg[aá]s\b|iptu|internet/i, { categoria: 'Moradia', fixo: 'fixo' }],
+  [/enel|eletropaulo|\bluz\b|energia/i, { categoria: 'Moradia › Luz', fixo: 'fixo' }],
+  [/sabesp|\b[aá]gua\b/i, { categoria: 'Moradia › Água', fixo: 'fixo' }],
+  [/comg[aá]s|\bg[aá]s\b/i, { categoria: 'Moradia › Gás', fixo: 'fixo' }],
+  [/condom/i, { categoria: 'Moradia › Condomínio', fixo: 'fixo' }],
+  [/iptu/i, { categoria: 'Moradia › IPTU', fixo: 'fixo' }],
+  [/internet/i, { categoria: 'Moradia › Internet', fixo: 'fixo' }],
+  [/aluguel|financiamento|cdhu|presta[cç][aã]o da casa/i, { categoria: 'Moradia › Aluguel e CDHU', fixo: 'fixo' }],
   [/netflix|spotify|stream|apple|google|icloud|celular|prime|disney|hbo|max\b|youtube|assinatura/i, { categoria: 'Fixos Digitais', fixo: 'fixo', payment: 'credito' }],
   [/gympass|wellhub|academia|plano de sa[uú]de/i, { categoria: 'Saúde', fixo: 'fixo' }],
   [/pet ?shop|petz|cobasi|petlove|\bpet\b|ra[cç][aã]o|areia|veterin|gat[ao]s?\b|gatinh|cachorr|vermifug|antipulga/i, { categoria: 'Pets' }],
@@ -1145,7 +1162,7 @@ const catColors = {
   'Projetos': '#ca8a04', 'Saúde': '#dc2626', 'Casa': '#7c3aed', 'Transporte': '#0891b2',
   'Alimentação': '#65a30d', 'Renda': '#2d7a4f', 'Investimentos': '#1d4ed8', 'Geral': '#9ca3af'
 };
-const catColor = c => catColors[c] || '#b07090';
+const catColor = c => catColors[c] || catColors[paiDe(c)] || '#b07090';
 const eixoK = { grid: { color: '#f5c0d055' }, ticks: { callback: v => 'R$ ' + (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + 'k' } };
 const legenda = pos => ({ legend: { position: pos, labels: { font: { family: 'DM Sans', size: 11 }, boxWidth: 12 } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label || ctx.label}: ${fmtBRL(ctx.parsed.y ?? ctx.parsed)}` } } });
 

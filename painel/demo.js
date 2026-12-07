@@ -56,9 +56,9 @@ window.montarDemo = function () {
   ];
   const ev = (k, title, tipo, extra) => ({ id: uid(), date: dia(k), title, tipo, repeat: 'none', done: [], ...(extra || {}) });
   const events = [
-    { id: uid(), date: iso(noMes(0, 10)), title: 'Aluguel', tipo: 'contas', repeat: 'monthly', done: [], conta: { val: 1650, categoria: 'Moradia', fixo: 'fixo', payment: 'pix' }, lancado: {} },
-    { id: uid(), date: iso(noMes(0, 15)), title: 'Condomínio', tipo: 'contas', repeat: 'monthly', done: [], conta: { val: 480, categoria: 'Moradia', fixo: 'fixo', payment: 'pix' }, lancado: {} },
-    { id: uid(), date: iso(noMes(0, 20)), title: 'Enel - conta de luz', tipo: 'contas', repeat: 'monthly', done: [], conta: { val: 155, categoria: 'Moradia', fixo: 'fixo', payment: 'pix' }, lancado: {} },
+    { id: uid(), date: iso(noMes(0, 10)), title: 'Aluguel', tipo: 'contas', repeat: 'monthly', done: [], conta: { val: 1650, categoria: 'Moradia › Aluguel e CDHU', fixo: 'fixo', payment: 'pix' }, lancado: {} },
+    { id: uid(), date: iso(noMes(0, 15)), title: 'Condomínio', tipo: 'contas', repeat: 'monthly', done: [], conta: { val: 480, categoria: 'Moradia › Condomínio', fixo: 'fixo', payment: 'pix' }, lancado: {} },
+    { id: uid(), date: iso(noMes(0, 20)), title: 'Enel - conta de luz', tipo: 'contas', repeat: 'monthly', done: [], conta: { val: 155, categoria: 'Moradia › Luz', fixo: 'fixo', payment: 'pix' }, lancado: {} },
     { id: uid(), date: iso(noMes(0, 8)), title: 'Pós-graduação - mensalidade', tipo: 'contas', repeat: 'monthly', done: [], conta: { val: 420, categoria: 'Estudos', fixo: 'fixo', payment: 'pix' }, lancado: {} },
     { id: uid(), date: iso(noMes(0, 20)), title: 'Vencimento DAS / guias do mês', tipo: 'impostos', repeat: 'monthly', done: [] },
     ev(1, 'Reunião de fechamento', 'trabalho', { hora: '10:00' }),
