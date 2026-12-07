@@ -889,7 +889,7 @@ const SUBCATEGORIAS = {
   'Moradia': ['Aluguel e CDHU', 'Condomínio', 'Luz', 'Água', 'Gás', 'IPTU', 'Internet'],
   'Saúde': ['Plano de saúde', 'Farmácia', 'Consultas e exames'],
   'Alimentação': ['Mercado', 'Restaurantes e delivery', 'Padaria e feira'],
-  'Transporte': ['Combustível', 'Aplicativos', 'Estacionamento', 'Ônibus e metrô', 'IPVA e seguro'],
+  'Transporte': ['Combustível', 'Manutenção da moto', 'Aplicativos', 'Estacionamento', 'Ônibus e metrô', 'IPVA e seguro'],
   'Pets': ['Ração', 'Areia e higiene', 'Veterinário'],
   'Fixos Digitais': ['Streaming', 'Celular', 'Software']
 };
@@ -937,6 +937,7 @@ const REGRAS = [
   [/farm[aá]cia|drogaria|drogasil|droga ?raia|pague menos|panvel|m[eé]dic|consulta|exame|dentista|rem[eé]dio/i, { categoria: 'Saúde' }],
   [/mercado|supermerc|p[aã]o de a[cç][uú]car|carrefour|assa[ií]|atacad[aã]o|\bextra\b|sonda|hirota|oxxo|\bdia\b|sams? club|feira|padaria|a[cç]ougue|hortifr/i, { categoria: 'Alimentação' }],
   [/ifood|restaurante|lanche|cinema|viage|show|passeio|lazer/i, { categoria: 'Lazer' }],
+  [/troca de [oó]leo|revis[aã]o|preventiva|oficina|pneu|manuten[cç][aã]o|pastilha|corrente/i, { categoria: 'Transporte › Manutenção da moto' }],
   [/uber|\b99\b|posto|ipiranga|\bshell\b|petrobras|combust|gasolina|carro|moto|estacionamento|ped[aá]gio|[oô]nibus|metr[oô]|ipva/i, { categoria: 'Transporte' }],
   [/d[ií]vida|empr[eé]stimo|juros|banco|fatura|parcela|tarifa/i, { categoria: 'Financeiro' }],
   [/invest|tesouro|cdb|a[cç][oõ]es|poupan|reserva/i, { categoria: 'Investimentos' }],
