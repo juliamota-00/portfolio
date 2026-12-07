@@ -1254,7 +1254,7 @@ function renderTabela() {
     (filtros.pay === 'all' || (filtros.pay === 'credito' ? e.payment === 'credito' : isDebito(e))) &&
     (cf === 'all' || e.categoria === cf) &&
     (!txt || e.desc.toLowerCase().includes(txt) || e.categoria.toLowerCase().includes(txt))
-  ).sort((a, b) => a.mes - b.mes || (a.tipo === b.tipo ? b.val - a.val : a.tipo === 'entrada' ? -1 : 1));
+  ).sort((a, b) => b.mes - a.mes || (a.tipo === b.tipo ? b.val - a.val : a.tipo === 'entrada' ? -1 : 1));
 
   const body = document.getElementById('table-body');
   LX_VISIVEIS = lista.map(e => e.id);
