@@ -32,6 +32,8 @@
   let carregou = false;
   let raiz = null;
   let timer = null;
+  let statusMsg = '';
+  let textoImportado = '';
 
   // ---------- armazenamento ----------
   async function carregar() {
@@ -94,9 +96,14 @@
         <div class="cv-modelos">
           ${Object.entries(MODELOS).map(([k, r]) => `<button type="button" class="cv-modelo${estado.modelo === k ? ' on' : ''}" data-acao="modelo" data-valor="${k}">${r}</button>`).join('')}
         </div>
-        <button type="button" class="cv-pdf" data-acao="pdf">Baixar em PDF</button>
+        <div class="cv-acoes">
+          <label class="cv-pdf cv-pdf-in">Importar de PDF<input type="file" accept="application/pdf" class="cv-arquivo" hidden /></label>
+          <button type="button" class="cv-pdf" data-acao="pdf">Baixar em PDF</button>
+        </div>
       </div>
-      <p class="cv-dica">Preencha ao lado e veja a pré-visualização. Para o PDF, o navegador abre a janela de impressão: escolha "Salvar como PDF".</p>
+      <p class="cv-dica">Já tem um currículo em PDF? Importe e os campos são preenchidos sozinhos: confira e ajuste. A leitura acontece só no seu navegador, o arquivo não é enviado a lugar nenhum. Para baixar o currículo montado aqui, use "Baixar em PDF" e escolha "Salvar como PDF" na janela de impressão.</p>
+      ${statusMsg ? `<p class="cv-status">${esc(statusMsg)}</p>` : ''}
+      ${textoImportado ? `<details class="cv-texto"><summary>Ver o texto lido do PDF</summary><textarea readonly rows="8">${esc(textoImportado)}</textarea></details>` : ''}
       <div class="cv-grade">
         <div class="cv-form">
           <fieldset class="cv-bloco"><legend>Dados pessoais</legend>
@@ -190,6 +197,11 @@
 
   // ---------- eventos ----------
   function ligarEventos() {
+    raiz.addEventListener('change', ev => {
+      const el = ev.target;
+      if (el.classList && el.classList.contains('cv-arquivo')) importarArquivo(el.files && el.files[0], el);
+    });
+
     raiz.addEventListener('input', ev => {
       const el = ev.target;
       if (el.dataset.campo) {
@@ -227,6 +239,132 @@
     window.print();
   }
 
+
+  // ---------- importar de PDF (tudo no navegador) ----------
+  const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  let pdfjsPronto = null;
+  function carregarPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfjsPronto) return pdfjsPronto;
+    pdfjsPronto = new Promise((ok, erro) => {
+      const s = document.createElement('script');
+      s.src = PDFJS + 'pdf.min.js';
+      s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(window.pdfjsLib); };
+      s.onerror = () => erro(new Error('pdf.js'));
+      document.head.appendChild(s);
+    });
+    return pdfjsPronto;
+  }
+
+  async function textoDoPdf(arquivo) {
+    const lib = await carregarPdfJs();
+    const pdf = await lib.getDocument({ data: await arquivo.arrayBuffer() }).promise;
+    let saida = '';
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const tc = await (await pdf.getPage(p)).getTextContent();
+      let y = null, linha = '';
+      for (const it of tc.items) {
+        const ny = Math.round(it.transform[5]);
+        if (y !== null && Math.abs(ny - y) > 2) { saida += linha.trim() + '\n'; linha = ''; }
+        linha += it.str + ' ';
+        y = ny;
+      }
+      saida += linha.trim() + '\n';
+    }
+    return saida;
+  }
+
+  // Quebra um bloco (experiência ou formação) em entradas: cada linha com período começa uma nova.
+  function entradas(linhas) {
+    const RE = /((?:\d{2}\/)?\d{4}|[a-zç]{3,9}\.?\s+de\s+\d{4})\s*(?:-|–|—|a|até)\s*((?:\d{2}\/)?\d{4}|atual|atualmente|presente|hoje)/i;
+    const saida = [];
+    let anterior = '';
+    for (const l of linhas) {
+      const m = l.match(RE);
+      if (m) {
+        const titulo = l.replace(m[0], '').replace(/^[\s|·•\-–—]+|[\s|·•\-–—]+$/g, '').trim() || anterior;
+        saida.push({ titulo, periodo: m[0].trim(), linhas: [] });
+      } else if (saida.length) saida[saida.length - 1].linhas.push(l);
+      anterior = l;
+    }
+    return saida;
+  }
+
+  // Interpreta o texto do PDF e devolve os campos encontrados (os que não achar ficam de fora).
+  function interpretar(texto) {
+    const linhas = texto.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const todo = linhas.join('\n');
+    const d = {};
+    const mail = todo.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/); if (mail) d.email = mail[0];
+    const tel = todo.match(/\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/); if (tel) d.telefone = tel[0].trim();
+    const li = todo.match(/linkedin\.com\/[^\s|,;]+/i); if (li) d.linkedin = li[0];
+    const nomeL = linhas.find(l => l.length <= 60 && !/[@\d|•·]/.test(l) && l.split(' ').length <= 6);
+    if (nomeL) {
+      d.nome = nomeL;
+      const seg = linhas[linhas.indexOf(nomeL) + 1];
+      if (seg && seg.length <= 60 && !/[@\d|•·]/.test(seg)) d.cargo = seg;
+    }
+    const SEC = [
+      ['resumo', /^(resumo|perfil|sobre( mim)?|objetivo)/i],
+      ['experiencias', /^(experi[eê]ncia|est[aá]gio|hist[oó]rico profissional)/i],
+      ['cursos', /^(cursos?|certifica[cç][oõ]es|extens[aã]o|forma[cç][aã]o complementar)/i],
+      ['formacao', /^(forma[cç][aã]o|educa[cç][aã]o)/i],
+      ['habilidades', /^(habilidades|compet[eê]ncias|conhecimentos|skills)/i],
+      ['idiomas', /^idiomas?/i],
+    ];
+    const blocos = {};
+    let atual = null;
+    for (const l of linhas) {
+      const h = l.length <= 40 ? SEC.find(([, re]) => re.test(l)) : null;
+      if (h) { atual = h[0]; blocos[atual] = blocos[atual] || []; continue; }
+      if (atual) blocos[atual].push(l);
+    }
+    if (blocos.resumo) d.resumo = blocos.resumo.join(' ');
+    if (blocos.experiencias) d.experiencias = entradas(blocos.experiencias).map(e => {
+      // "Cargo · Empresa" na mesma linha do período; senão, a empresa é a primeira linha depois.
+      const partes = e.titulo.split(/\s*[·|•]\s*|\s+[-–—]\s+/);
+      const noTitulo = partes.length > 1;
+      return { cargo: partes[0], empresa: noTitulo ? partes.slice(1).join(' · ') : (e.linhas[0] || ''), periodo: e.periodo, descricao: (noTitulo ? e.linhas : e.linhas.slice(1)).join(' ') };
+    });
+    if (blocos.formacao) d.formacao = entradas(blocos.formacao).map(e => ({ curso: e.titulo, instituicao: e.linhas[0] || '', periodo: e.periodo }));
+    if (blocos.cursos) d.cursos = blocos.cursos.filter(l => l.length > 3).map(l => ({ nome: l.replace(/\b(19|20)\d{2}\b/, '').replace(/[|·•\-–—]+\s*$/, '').trim(), instituicao: '', ano: (l.match(/\b(19|20)\d{2}\b/) || [''])[0] }));
+    if (blocos.habilidades) d.habilidades = blocos.habilidades.join(' ').split(/[•·▪●,;|]|\s{2,}/).map(s => s.trim()).filter(Boolean).join(', ');
+    if (blocos.idiomas) d.idiomas = blocos.idiomas.join(', ');
+    return d;
+  }
+
+  // Só troca os campos que vieram preenchidos; o resto continua como estava.
+  function mesclar(atual, novo) {
+    const out = { ...atual };
+    for (const k of Object.keys(novo)) {
+      const v = novo[k];
+      if (Array.isArray(v)) { if (v.length) out[k] = v; }
+      else if (String(v || '').trim()) out[k] = v;
+    }
+    return out;
+  }
+
+  async function importarArquivo(arquivo, el) {
+    if (!arquivo) return;
+    statusMsg = 'Lendo o PDF…';
+    desenhar();
+    try {
+      const texto = await textoDoPdf(arquivo);
+      if (!texto.trim()) {
+        statusMsg = 'Não achei texto nesse arquivo. Se for uma foto ou digitalização, o PDF não tem texto para ler. Tente o PDF original do currículo.';
+      } else {
+        estado.dados = mesclar(estado.dados, interpretar(texto));
+        textoImportado = texto;
+        statusMsg = 'Pronto! Confira os campos abaixo e ajuste o que precisar.';
+        salvarDepois();
+      }
+    } catch (e) {
+      statusMsg = 'Não consegui ler esse PDF. Tente de novo ou preencha os campos à mão.';
+    }
+    if (el) el.value = '';
+    desenhar();
+  }
+
   // ---------- estilos ----------
   const CSS = `
   .cv-topo { display:flex; justify-content:space-between; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:.5rem; }
@@ -235,6 +373,11 @@
   .cv-modelo.on { background:var(--gold); border-color:var(--gold); color:#fff; }
   .cv-pdf { background:var(--gold); color:#fff; border:none; border-radius:4px; padding:.55rem 1.1rem; font-family:inherit; font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
   .cv-pdf:hover { background:var(--gold-light); }
+  .cv-acoes { display:flex; gap:.5rem; flex-wrap:wrap; }
+  .cv-pdf-in { display:inline-block; cursor:pointer; }
+  .cv-status { font-size:.84rem; color:var(--gold); margin:.2rem 0 .6rem; }
+  .cv-texto { font-size:.8rem; margin:0 0 .8rem; }
+  .cv-texto textarea { width:100%; font-family:inherit; font-size:.78rem; background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:.5rem; }
   .cv-dica { font-size:.82rem; color:var(--muted); margin:.4rem 0 1rem; }
   .cv-grade { display:grid; grid-template-columns: minmax(280px, 1fr) minmax(300px, 1.1fr); gap:1.25rem; align-items:start; }
   @media (max-width: 900px) { .cv-grade { grid-template-columns: 1fr; } }
