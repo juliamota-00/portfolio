@@ -11,6 +11,7 @@
 <script src="/painel/demo.js"></script>
 <script src="/painel/supa.js"></script>
 <script src="/painel/looks.js"></script>
+<script src="/painel/curriculo.js"></script>
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/painel/manifest.webmanifest">
 <meta name="theme-color" content="#1a1216">
@@ -501,6 +502,7 @@ footer a { color: var(--gold); text-decoration: none; }
   <button class="tab-btn" data-tab="marmitas">Marmitas</button>
   <button class="tab-btn" data-tab="treinos">Treinos</button>
   <button class="tab-btn" data-tab="guarda-roupa">Guarda-roupa</button>
+  <button class="tab-btn" data-tab="curriculos">Currículos</button>
 </div>
 <div class="tabs-nav subnav" id="subnav">
   <button class="tab-btn" data-tab="financas">Resumo</button>
@@ -552,6 +554,7 @@ footer a { color: var(--gold); text-decoration: none; }
 
   <!-- MARMITAS -->
   <div class="tab-content" id="tab-guarda-roupa"><div id="guarda-roupa-conteudo"></div></div>
+<div class="tab-content" id="tab-curriculos"><div id="curriculos-conteudo"></div></div>
 <div class="tab-content" id="tab-marmitas"><div id="marm-root"></div></div>
 
   <!-- TREINOS E HÁBITOS -->
@@ -1116,6 +1119,7 @@ function abrirAba(tab) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.grupo-btn').forEach(b => b.classList.toggle('active', fin));
   document.getElementById('subnav').classList.toggle('show', fin);if (tab === 'guarda-roupa' && window.GuardaRoupa) window.GuardaRoupa.render(document.getElementById('guarda-roupa-conteudo'));
+  if (tab === 'curriculos' && window.Curriculos) window.Curriculos.render(document.getElementById('curriculos-conteudo'));
   renderTudo();
 }
 document.querySelectorAll('.grupo-btn').forEach(b => b.addEventListener('click', () => abrirAba(ultimaFin)));
@@ -2446,6 +2450,7 @@ function renderTudo() {
   if (aba === 'marmitas') { setHeader('Alimentação', 'Minhas <em>Marmitas</em>'); renderMarmitas(); return; }
   if (aba === 'treinos') { setHeader('Hábitos', 'Meus <em>Treinos</em>'); renderAcademia(); renderCorridas(); renderHab(); return; }
   if (aba === 'guarda-roupa') { setHeader('Armário', 'Meu <em>Guarda-roupa</em>'); return; }
+  if (aba === 'curriculos') { setHeader('Carreira', 'Meu <em>Currículo</em>'); return; }
   if (aba === 'visao-geral') { setHeader('Resumo', 'Minha <em>Visão Geral</em>'); renderInicio(); renderPomodoro(); return; }
   setHeader(`Gestão pessoal · ${ano}`, 'Minhas <em>Finanças</em>');
   if (aba === 'financas') renderVisaoGeral();
