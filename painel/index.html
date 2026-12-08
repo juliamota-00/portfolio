@@ -888,7 +888,7 @@ const CATEGORIAS_BASE = ['Renda','Moradia','Alimentação','Transporte','Saúde'
 const SUBCATEGORIAS = {
   'Moradia': ['Aluguel e CDHU', 'Condomínio', 'Luz', 'Água', 'Gás', 'IPTU', 'Internet'],
   'Saúde': ['Plano de saúde', 'Farmácia', 'Consultas e exames'],
-  'Alimentação': ['Mercado', 'Restaurantes e delivery', 'Padaria e feira'],
+  'Alimentação': ['Mercado', 'Restaurantes e delivery', 'Padaria e feira', 'Doces e guloseimas'],
   'Transporte': ['Combustível', 'Manutenção da moto', 'Aplicativos', 'Estacionamento', 'Ônibus e metrô', 'IPVA e seguro'],
   'Pets': ['Ração', 'Areia e higiene', 'Veterinário'],
   'Fixos Digitais': ['Streaming', 'Celular', 'Software']
@@ -935,6 +935,7 @@ const REGRAS = [
   [/roupa|renner|riachuelo|\bc ?& ?a\b|cea\b|zara|shein|hering|marisa|centauro|netshoes|cal[cç]ado|sapat|t[eê]nis|bolsa|lingerie|dafiti|youcom|farm rio/i, { categoria: 'Roupas e acessórios' }],
   [/boti?c[aá]rio|natura\b|sephora|cosm[eé]tic|perfum|maquiag|sal[aã]o|cabel|manicure|unha|depila|est[eé]tica|skin ?care|eudora|avon|mac cosm/i, { categoria: 'Beleza e cuidados' }],
   [/farm[aá]cia|drogaria|drogasil|droga ?raia|pague menos|panvel|m[eé]dic|consulta|exame|dentista|rem[eé]dio/i, { categoria: 'Saúde' }],
+  [/chocolate|\bbalas?\b|doce|docinho|bombom|pirulito|chiclete|sorvete|brigadeiro|gulosei/i, { categoria: 'Alimentação › Doces e guloseimas' }],
   [/mercado|supermerc|p[aã]o de a[cç][uú]car|carrefour|assa[ií]|atacad[aã]o|\bextra\b|sonda|hirota|oxxo|\bdia\b|sams? club|feira|padaria|a[cç]ougue|hortifr/i, { categoria: 'Alimentação' }],
   [/ifood|restaurante|lanche|cinema|viage|show|passeio|lazer/i, { categoria: 'Lazer' }],
   [/troca de [oó]leo|revis[aã]o|preventiva|oficina|pneu|manuten[cç][aã]o|pastilha|corrente/i, { categoria: 'Transporte › Manutenção da moto' }],
