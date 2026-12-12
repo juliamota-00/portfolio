@@ -262,6 +262,10 @@ body.priv #caixa-root input[type=number], body.priv #caixa-root .home-snippet, b
 .badge-variable { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
 .badge-auto { background: var(--info-bg); color: var(--info); font-size: 0.58rem; padding: 0.12rem 0.45rem; }
 .badge-credit { background: var(--credit-bg); color: var(--credit); }
+.badge-casal { background: #fdf0c8; color: #8a6000; }
+.bx-cat-wrap { grid-area: cat; display: flex; gap: 0.3rem; align-items: center; }
+.bx-cat-wrap .bx-cat { max-width: none; flex: 1; }
+.bx-casal { font-size: 0.72rem; color: var(--muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 0.2rem; }
 .badge-debit { background: var(--debit-bg); color: var(--debit); }
 .cat-label { font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
 .amount-pos { color: var(--success); font-weight: 500; }
@@ -593,6 +597,7 @@ footer a { color: var(--gold); text-decoration: none; }
         <div class="field"><label for="inp-type">Tipo</label><select id="inp-type"><option value="">Automático</option><option value="entrada">Entrada</option><option value="saida">Saída</option></select></div>
         <div class="field"><label for="inp-fix">Fixo / variável</label><select id="inp-fix"><option value="">Automático</option><option value="fixo">Fixo</option><option value="variavel">Variável</option></select></div>
         <div class="field"><label for="inp-payment">Pagamento</label><select id="inp-payment"><option value="">Automático</option><option value="credito">Crédito</option><option value="debito">Débito</option><option value="pix">Pix / outros</option></select></div>
+        <label class="check-field" id="casal-wrap" style="margin:0.4rem 0 0;"><input type="checkbox" id="inp-casal" /> Cartão compartilhado (casal)</label>
         <div class="field"><label for="inp-cat">Categoria</label><input type="text" id="inp-cat" list="cat-list" placeholder="Automático" autocomplete="off" /><datalist id="cat-list"></datalist></div>
       </div>
       <label class="check-field" id="repeat-wrap"><input type="checkbox" id="inp-repeat" /> Repetir todo mês até dezembro (contas fixas)</label>
@@ -624,6 +629,10 @@ footer a { color: var(--gold); text-decoration: none; }
       <div class="filter-group" data-group="pay">
         <button class="filter-btn" data-val="credito" data-pay="credito">Crédito</button>
         <button class="filter-btn" data-val="debito" data-pay="debito">Débito / Pix</button>
+      </div>
+      <div class="filter-sep"></div>
+      <div class="filter-group" data-group="casal">
+        <button class="filter-btn" data-val="sim">Cartão do casal</button>
       </div>
       <div class="ml-auto">
         <input type="search" class="search-input" id="filter-text" placeholder="Buscar…" oninput="renderTabela()" />
@@ -903,7 +912,7 @@ const novoEstado = () => ({ versao: 3, entries: [], nextId: 1, notes: [], events
 let state = novoEstado();
 let ano = new Date().getFullYear();
 let editId = null;
-const filtros = { tipo: 'all', fixo: 'all', pay: 'all' };
+const filtros = { tipo: 'all', fixo: 'all', pay: 'all', casal: 'all' };
 
 const fmtBRL = n => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const soma = lista => lista.reduce((s, e) => s + e.val, 0);
@@ -1015,7 +1024,8 @@ async function salvarLancamento() {
     fixo: escolhido.fixo || auto.fixo,
     payment: escolhido.payment || auto.payment,
     categoria: escolhido.categoria || auto.categoria,
-    auto: usouAuto
+    auto: usouAuto,
+    casal: document.getElementById('inp-casal').checked
   };
   if (!editId) { const dd = auto.ded !== undefined ? auto.ded : dedSugerida({ desc, categoria: dados.categoria }); if (dd) dados.ded = dd; }
 
@@ -1059,6 +1069,7 @@ function editarLancamento(id) {
   document.getElementById('inp-fix').value = e.fixo;
   document.getElementById('inp-payment').value = e.payment;
   document.getElementById('inp-cat').value = e.categoria;
+  document.getElementById('inp-casal').checked = !!e.casal;
   document.getElementById('inp-parc-atual').value = e.parc ? e.parc.atual : '';
   document.getElementById('inp-parc-total').value = e.parc ? e.parc.total : '';
   document.getElementById('form-title').textContent = 'Editar lançamento';
@@ -1091,6 +1102,7 @@ function parcAuto() {
 function limparForm() {
   ['inp-desc', 'inp-val', 'inp-cat'].forEach(id => document.getElementById(id).value = '');
   ['inp-type', 'inp-fix', 'inp-payment'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('inp-casal').checked = false;
   document.getElementById('inp-repeat').checked = false;
   document.getElementById('inp-parc-atual').value = ''; document.getElementById('inp-parc-total').value = ''; document.getElementById('inp-venc').value = '';
   document.getElementById('inp-year').value = ano;
@@ -1131,7 +1143,7 @@ document.querySelectorAll('.filter-group').forEach(g => {
     if (!btn) return;
     const grupo = g.dataset.group;
     // Crédito/Débito funciona como liga/desliga
-    const val = (grupo === 'pay' && filtros.pay === btn.dataset.val) ? 'all' : btn.dataset.val;
+    const val = ((grupo === 'pay' || grupo === 'casal') && filtros[grupo] === btn.dataset.val) ? 'all' : btn.dataset.val;
     filtros[grupo] = val;
     g.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.val === val));
     renderTabela();
@@ -1275,6 +1287,7 @@ function renderTabela() {
     (filtros.tipo === 'all' || e.tipo === filtros.tipo) &&
     (filtros.fixo === 'all' || e.fixo === filtros.fixo) &&
     (filtros.pay === 'all' || (filtros.pay === 'credito' ? e.payment === 'credito' : isDebito(e))) &&
+    (filtros.casal === 'all' || !!e.casal) &&
     (cf === 'all' || e.categoria === cf) &&
     (!txt || e.desc.toLowerCase().includes(txt) || e.categoria.toLowerCase().includes(txt))
   ).sort((a, b) => b.mes - a.mes || (a.tipo === b.tipo ? b.val - a.val : a.tipo === 'entrada' ? -1 : 1));
@@ -1299,7 +1312,7 @@ function renderTabela() {
       : e.payment === 'debito' ? '<span class="badge badge-debit">Débito</span>'
       : '<span class="badge badge-variable">Pix</span>';
     html += `<div class="table-row">
-      <div class="row-desc"><input type="checkbox" class="lx-sel" ${LX_SEL.has(e.id) ? 'checked' : ''} onchange="lxSel(${e.id}, this.checked)" aria-label="Selecionar" /><span class="row-desc-text">${esc(e.desc)}</span><span class="badge badge-orig" title="Origem">${ORIG_NOME[origemDe(e)]}</span>${e.auto ? '<span class="badge badge-auto">auto</span>' : ''}${e.ded ? `<span class="badge badge-ded" title="Dedutível no IR">IR · ${DED_NOME[e.ded]}</span>` : ''}${e.parc ? `<span class="badge">${e.parc.atual}/${e.parc.total}</span>` : ''}<span class="cat-label">${esc(e.categoria)}</span></div>
+      <div class="row-desc"><input type="checkbox" class="lx-sel" ${LX_SEL.has(e.id) ? 'checked' : ''} onchange="lxSel(${e.id}, this.checked)" aria-label="Selecionar" /><span class="row-desc-text">${esc(e.desc)}</span><span class="badge badge-orig" title="Origem">${ORIG_NOME[origemDe(e)]}</span>${e.auto ? '<span class="badge badge-auto">auto</span>' : ''}${e.ded ? `<span class="badge badge-ded" title="Dedutível no IR">IR · ${DED_NOME[e.ded]}</span>` : ''}${e.casal ? '<span class="badge badge-casal">Casal</span>' : ''}${e.parc ? `<span class="badge">${e.parc.atual}/${e.parc.total}</span>` : ''}<span class="cat-label">${esc(e.categoria)}</span></div>
       <span style="color:var(--muted);font-size:0.78rem;">${MESES[e.mes]}</span>
       <span><span class="badge ${e.tipo === 'entrada' ? 'badge-income' : 'badge-expense'}">${e.tipo === 'entrada' ? 'Entrada' : 'Saída'}</span></span>
       <span><span class="badge ${e.fixo === 'fixo' ? 'badge-fixed' : 'badge-variable'}">${e.fixo === 'fixo' ? 'Fixo' : 'Var.'}</span></span>
@@ -1311,7 +1324,9 @@ function renderTabela() {
       </span>
     </div>`;
   }
-  body.innerHTML = html;
+  const saidasCasal = lista.filter(e => e.tipo === 'saida');
+  const resumoCasal = filtros.casal === 'sim' ? `<div class="month-divider"><span>Cartão do casal · ${saidasCasal.length} ${saidasCasal.length === 1 ? 'gasto' : 'gastos'}</span><span>−${fmtBRL(soma(saidasCasal))}</span></div>` : '';
+  body.innerHTML = resumoCasal + html;
 }
 
 // ---- Origem e ações em lote ----
@@ -2575,7 +2590,7 @@ function exportarExcel() {
     'Tipo': e.tipo === 'entrada' ? 'Entrada' : 'Saída',
     'Fixo/Variável': e.fixo === 'fixo' ? 'Fixo' : 'Variável',
     'Pagamento': e.payment === 'credito' ? 'Crédito' : e.payment === 'debito' ? 'Débito' : 'Pix',
-    'Categoria': e.categoria, 'Valor (R$)': e.tipo === 'entrada' ? e.val : -e.val
+    'Categoria': e.categoria, 'Casal': e.casal ? 'Sim' : '', 'Valor (R$)': e.tipo === 'entrada' ? e.val : -e.val
   }));
   const resumo = MESES.map((_, i) => {
     const s = lista.filter(e => e.mes === i);
@@ -2589,6 +2604,14 @@ function exportarExcel() {
   const ws2 = XLSX.utils.json_to_sheet(resumo);
   ws2['!cols'] = [{ wch: 11 }, { wch: 13 }, { wch: 14 }, { wch: 12 }];
   XLSX.utils.book_append_sheet(wb, ws2, 'Resumo mensal');
+  const casalSaidas = lista.filter(e => e.casal && e.tipo === 'saida');
+  if (casalSaidas.length) {
+    const porMes = MESES.map((_, i) => { const s = casalSaidas.filter(e => e.mes === i); return { 'Mês': MESES_LONGOS[i], 'Gasto no cartão do casal (R$)': soma(s), 'Lançamentos': s.length }; }).filter(r => r['Lançamentos']);
+    porMes.push({ 'Mês': 'Total', 'Gasto no cartão do casal (R$)': soma(casalSaidas), 'Lançamentos': casalSaidas.length });
+    const ws3 = XLSX.utils.json_to_sheet(porMes);
+    ws3['!cols'] = [{ wch: 14 }, { wch: 30 }, { wch: 13 }];
+    XLSX.utils.book_append_sheet(wb, ws3, 'Cartão do casal');
+  }
   baixar(`financas_julia_${ano}.xlsx`, XLSX.write(wb, { bookType: 'xlsx', type: 'array' }));
 }
 
@@ -3035,10 +3058,10 @@ async function importarTx(ids, ignorar) {
     const t = mapa[id]; if (!t || vistos()[id]) continue;
     vistos()[id] = ignorar ? 'i' : 'm';
     if (ignorar) continue;
-    const s = sugestao(t), sel = document.getElementById('bx-cat-' + id), q = parseIso(t.data);
+    const s = sugestao(t), sel = document.getElementById('bx-cat-' + id), q = parseIso(t.data), casalChk = document.getElementById('bx-casal-' + id);
     if (sel && sel.value !== s.cat) aprenderRegra(t.desc || '', { categoria: sel.value });
     state.entries.push({ id: state.nextId++, desc: t.desc || 'Sem descrição', categoria: sel ? sel.value : s.cat, tipo: s.tipo, fixo: s.fixo, payment: s.payment,
-      val: Math.round(Math.abs(t.valor) * 100) / 100, mes: q.m, ano: q.y, auto: !(sel && sel.value !== s.cat), banco: t.id, cartao: !!t.cartao, ...(t.parc ? { parc: { atual: t.parc[0], total: t.parc[1] } } : {}) });
+      val: Math.round(Math.abs(t.valor) * 100) / 100, mes: q.m, ano: q.y, auto: !(sel && sel.value !== s.cat), banco: t.id, cartao: !!t.cartao, casal: !!(casalChk && casalChk.checked), ...(t.parc ? { parc: { atual: t.parc[0], total: t.parc[1] } } : {}) });
     const ult = state.entries[state.entries.length - 1], dd = s.ded !== undefined ? s.ded : dedSugerida(ult); if (dd) ult.ded = dd;
     n++;
   }
@@ -3091,7 +3114,7 @@ function renderBancos() {
     return `<div class="home-row bx-row"><input type="checkbox" class="bx-sel" value="${esc(t.id)}" data-interno="${interno ? 1 : 0}" ${visto ? 'disabled' : interno ? '' : 'checked'} aria-label="Selecionar" />
       <span class="when">${dataCurta(t.data)}</span>
       <span class="bx-desc" style="flex:1">${esc(t.desc)}<span class="meta">${esc(t.banco)}${t.cartao ? ' · cartão' : ''}${t.parc ? ` · parcela ${t.parc[0]}/${t.parc[1]}` : ''}${interno ? ' · parece pagamento de fatura ou transferência sua' : ''}${visto ? (visto === 'm' ? ' · importado' : ' · ignorado') : ''}</span></span>
-      ${visto ? '' : `<select id="bx-cat-${esc(t.id)}" class="bx-cat" aria-label="Categoria">${cats.map(c => `<option ${c === s.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>`}
+      ${visto ? '' : `<span class="bx-cat-wrap"><select id="bx-cat-${esc(t.id)}" class="bx-cat" aria-label="Categoria">${cats.map(c => `<option ${c === s.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><label class="bx-casal" title="Foi no cartão compartilhado com o casal"><input type="checkbox" id="bx-casal-${esc(t.id)}" /> casal</label></span>`}
       <b class="money bx-val" style="color:${s.tipo === 'entrada' ? 'var(--success)' : 'inherit'}">${s.tipo === 'entrada' ? '+' : '−'}${fmtBRL(Math.abs(t.valor))}</b></div>`;
   }).join('');
   root.innerHTML = `<div class="home-grid">

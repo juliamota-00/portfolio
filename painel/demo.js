@@ -18,6 +18,8 @@ window.montarDemo = function () {
     if (m === -1) L(m, 'Freela de consultoria fiscal', 900, 'Renda', { tipo: 'entrada', payment: 'pix' });
     L(m, 'Aluguel', 1650, 'Moradia', { fixo: 'fixo', payment: 'pix' });
     L(m, 'Condomínio', 480, 'Moradia', { fixo: 'fixo', payment: 'pix' });
+    L(m, 'Jantar do casal', Math.round(180 * var_(2)), 'Alimentação', { payment: 'credito', casal: true });
+    L(m, 'Mercado do casal', Math.round(320 * var_(3)), 'Alimentação', { payment: 'debito', casal: true });
     L(m, 'Enel - conta de luz', Math.round(150 * var_(1)), 'Moradia', { fixo: 'fixo', auto: true, banco: 'demo-l' + m });
     L(m, 'Internet fibra', 109.9, 'Moradia', { fixo: 'fixo', payment: 'credito' });
     if (!atual || hoje.getDate() > 10) L(m, 'Mercado do mês', Math.round(780 * var_(2)), 'Alimentação', { payment: 'credito', auto: true, banco: 'demo-m' + m, cartao: true });
