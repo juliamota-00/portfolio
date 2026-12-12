@@ -1288,7 +1288,7 @@ function renderTabela() {
     (filtros.fixo === 'all' || e.fixo === filtros.fixo) &&
     (filtros.pay === 'all' || (filtros.pay === 'credito' ? e.payment === 'credito' : isDebito(e))) &&
     (filtros.casal === 'all' || !!e.casal) &&
-    (cf === 'all' || e.categoria === cf) &&
+    (cf === 'all' || e.categoria === cf || paiDe(e.categoria) === cf) &&
     (!txt || e.desc.toLowerCase().includes(txt) || e.categoria.toLowerCase().includes(txt))
   ).sort((a, b) => b.mes - a.mes || (a.tipo === b.tipo ? b.val - a.val : a.tipo === 'entrada' ? -1 : 1));
 
