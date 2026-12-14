@@ -10,7 +10,9 @@ window.montarDemo = function () {
   const entries = [];
   const L = (mOff, desc, val, categoria, extra) => {
     const d = noMes(mOff, 1);
-    entries.push({ id: id++, desc, val, mes: d.getMonth(), ano: d.getFullYear(), tipo: 'saida', fixo: 'variavel', payment: 'debito', categoria, auto: false, ...(extra || {}) });
+    // Os importados do banco trazem o dia da transação (campo "data"); no mês atual, nunca depois de hoje.
+    const data = extra && extra.banco ? iso(noMes(mOff, mOff === 0 ? Math.min(hoje.getDate(), 2 + id % 24) : 2 + id % 24)) : undefined;
+    entries.push({ id: id++, desc, val, mes: d.getMonth(), ano: d.getFullYear(), tipo: 'saida', fixo: 'variavel', payment: 'debito', categoria, auto: false, ...(data ? { data } : {}), ...(extra || {}) });
   };
   for (let m = -5; m <= 0; m++) {
     const atual = m === 0, var_ = k => Math.round((1 + Math.sin(m * 1.7 + k) * 0.12) * 100) / 100;
@@ -83,7 +85,7 @@ window.montarDemo = function () {
     caixa: { saldo: 0, contas: [], entradas: [{ id: uid(), nome: 'Salário', valor: 6200, dia: 5 }], cartaoValor: 0, cartaoDia: 5, reserva: 8400, reservaMeses: 6, usarBancos: true, cartaoBanco: 2, contasMeses: 3 },
     orc: { limites: { 'Alimentação': 1250, 'Transporte': 400, 'Lazer': 250, 'Moradia': 2450, 'Fixos Digitais': 80, 'Pets': 200 } },
     metas: [{ id: uid(), nome: 'Viagem de férias', alvo: 6000, guardado: 2100, prazo: iso(noMes(7, 1)).slice(0, 7) }, { id: uid(), nome: 'Reserva de emergência', alvo: 20000, guardado: 8400, prazo: '' }],
-    pomo: {}, bancoVistos: {}, regras: { 'mercado': { categoria: 'Alimentação' } }, salario: { bruto: 7500, dia: 5, diasUteis: 22, vrDia: 40, descBenef: 10, plano: 0, outros: 0, vrPct: 30, entradaId: null },
+    pomo: {}, bancoVistos: {}, regras: { 'mercado': { categoria: 'Alimentação' }, 'drogasil': { categoria: 'Saúde' }, 'shell': { categoria: 'Transporte' }, 'petz': { categoria: 'Pets' }, 'ifood': { categoria: 'Alimentação' } }, salario: { bruto: 7500, dia: 5, diasUteis: 22, vrDia: 40, descBenef: 10, plano: 0, outros: 0, vrPct: 30, entradaId: null },
     beneficios: {}, assin: { ignorar: {} }, treino: { academia, metaSemana: 3 }, meusNomes: ['Ana Exemplo da Silva'], _ts: Date.now()
   };
   const tx = (k, conta, desc, valor, extra) => ({ id: 'dtx' + (++uidN), conta, banco: conta.startsWith('nu') ? 'Nubank' : 'Itaú', cartao: conta === 'nu-cc', data: dia(k), desc, valor, tipo: valor < 0 ? 'DEBIT' : 'CREDIT', cat: '', parc: null, status: 'POSTED', ...(extra || {}) });

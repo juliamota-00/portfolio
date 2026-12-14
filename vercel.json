@@ -5,6 +5,7 @@
   ],
   "functions": {
     "api/pluggy/sync.js": { "maxDuration": 60 },
+    "api/pluggy/datas.js": { "maxDuration": 60 },
     "api/strava/sync.js": { "maxDuration": 60 },
     "api/strava/retorno.js": { "maxDuration": 60 }
   }

@@ -111,6 +111,7 @@ nav { display: flex; justify-content: space-between; align-items: center; paddin
 .modal-bg { position: fixed; inset: 0; background: rgba(40,10,25,0.45); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 1000; }
 .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.4rem; width: min(420px, 100%); box-shadow: 0 20px 50px -20px rgba(0,0,0,0.5); }
 .modal-title { font-family: 'Playfair Display', serif; font-size: 1.15rem; margin-bottom: 0.5rem; color: var(--text); }
+.regras-mais summary { cursor: pointer; font-size: 0.85rem; color: var(--gold); margin-top: 0.6rem; }
 .modal-msg { font-size: 0.92rem; color: var(--text); white-space: pre-line; line-height: 1.5; }
 .modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; flex-wrap: wrap; margin-top: 1.1rem; }
 .cal-day { position: relative; }
@@ -235,6 +236,7 @@ body.priv #caixa-root input[type=number], body.priv #caixa-root .home-snippet, b
 .filter-sep { width: 1px; background: var(--border); height: 24px; }
 .pill-select { background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 0.3rem 1rem; font-family: inherit; font-size: 0.74rem; color: var(--text); cursor: pointer; outline: none; }
 .ml-auto { margin-left: auto; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.btn-planilha { border-radius: 99px; padding: 0.3rem 1rem; font-size: 0.74rem; }
 .search-input { background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 0.3rem 1rem; font-family: inherit; font-size: 0.78rem; color: var(--text); outline: none; min-width: 160px; }
 
 /* TABLE */
@@ -639,13 +641,14 @@ footer a { color: var(--gold); text-decoration: none; }
         <select class="pill-select" id="filter-cat" onchange="renderTabela()"></select>
         <select class="pill-select" id="filter-origem" onchange="renderTabela()" aria-label="Origem"><option value="all">Todas as origens</option><option value="banco">Conta (banco)</option><option value="cartao">Cartão (banco)</option><option value="manual">Manual</option></select>
         <select class="pill-select month-filter" id="filter-month" onchange="renderTabela()"></select>
+        <button class="btn-ghost btn-planilha" onclick="exportarExcel()" title="Lançamentos do ano selecionado e resumo mensal (.xlsx)">Baixar planilha</button>
       </div>
     </div>
 
     <div class="lx-resumo" id="lx-resumo"></div>
     <div class="lx-bulk" id="lx-bulk"></div>
     <div class="table-wrap">
-      <div class="table-head"><span><input type="checkbox" id="lx-all" onchange="lxTodos(this.checked)" aria-label="Selecionar todos" style="margin-right:0.5rem;vertical-align:middle;" />Descrição</span><span>Mês</span><span>Tipo</span><span>Fixo/var.</span><span>Pagamento</span><span>Valor</span><span></span></div>
+      <div class="table-head"><span><input type="checkbox" id="lx-all" onchange="lxTodos(this.checked)" aria-label="Selecionar todos" style="margin-right:0.5rem;vertical-align:middle;" />Descrição</span><span>Data</span><span>Tipo</span><span>Fixo/var.</span><span>Pagamento</span><span>Valor</span><span></span></div>
       <div id="table-body"><div class="empty-state">Carregando…</div></div>
     </div>
   </div>
@@ -758,11 +761,6 @@ footer a { color: var(--gold); text-decoration: none; }
   <!-- DADOS -->
   <div class="tab-content" id="tab-dados">
     <div id="cfg-regras"></div>
-    <div class="data-card">
-      <h3>Exportar para Excel</h3>
-      <p>Planilha com os lançamentos do ano selecionado e um resumo mensal.</p>
-      <button class="btn-ghost" onclick="exportarExcel()">Baixar Excel</button>
-    </div>
     <div class="data-card">
       <h3>Backup</h3>
       <p>Baixe uma cópia de tudo (lançamentos de todos os anos, anotações e calendário) num arquivo .json. Use "Importar" para restaurar ou levar os dados para outro lugar.</p>
@@ -919,6 +917,7 @@ const soma = lista => lista.reduce((s, e) => s + e.val, 0);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const doAno = () => state.entries.filter(e => e.ano === ano);
 const doPeriodo = mf => mf === 'all' ? doAno() : doAno().filter(e => e.mes === Number(mf));
+const temData = e => /^\d{4}-\d{2}-\d{2}$/.test(e.data || '');
 const isDebito = e => e.payment === 'debito' || e.payment === 'pix';
 const categorias = () => [...new Set([...CATEGORIAS_BASE, ...Object.entries(SUBCATEGORIAS).flatMap(([p, subs]) => subs.map(x => p + SEP_SUB + x)), ...state.entries.map(e => e.categoria)])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
@@ -980,7 +979,8 @@ function autoClassificar(desc) {
 function aprenderRegra(desc, dados, idsIgnorar) {
   const k = chaveDesc(desc); if (!k || !dados.categoria) return 0;
   const R = state.regras || (state.regras = {});
-  R[k] = { categoria: dados.categoria, ...(dados.fixo ? { fixo: dados.fixo } : {}), ...(dados.ded !== undefined ? { ded: dados.ded || '' } : {}) };
+  delete R[k]; // reaprender leva a regra para o fim (mais recente)
+  R[k] = { em: Date.now(), categoria: dados.categoria, ...(dados.fixo ? { fixo: dados.fixo } : {}), ...(dados.ded !== undefined ? { ded: dados.ded || '' } : {}) };
   let n = 0;
   state.entries.forEach(e => {
     if ((idsIgnorar || []).includes(e.id) || !e.auto || chaveDesc(e.desc) !== k || e.categoria === dados.categoria) return;
@@ -1290,7 +1290,7 @@ function renderTabela() {
     (filtros.casal === 'all' || !!e.casal) &&
     (cf === 'all' || e.categoria === cf || paiDe(e.categoria) === cf) &&
     (!txt || e.desc.toLowerCase().includes(txt) || e.categoria.toLowerCase().includes(txt))
-  ).sort((a, b) => b.mes - a.mes || (a.tipo === b.tipo ? b.val - a.val : a.tipo === 'entrada' ? -1 : 1));
+  ).sort((a, b) => b.mes - a.mes || (temData(b) ? b.data : '').localeCompare(temData(a) ? a.data : '') || (a.tipo === b.tipo ? b.val - a.val : a.tipo === 'entrada' ? -1 : 1));
 
   const body = document.getElementById('table-body');
   LX_VISIVEIS = lista.map(e => e.id);
@@ -1313,7 +1313,7 @@ function renderTabela() {
       : '<span class="badge badge-variable">Pix</span>';
     html += `<div class="table-row">
       <div class="row-desc"><input type="checkbox" class="lx-sel" ${LX_SEL.has(e.id) ? 'checked' : ''} onchange="lxSel(${e.id}, this.checked)" aria-label="Selecionar" /><span class="row-desc-text">${esc(e.desc)}</span><span class="badge badge-orig" title="Origem">${ORIG_NOME[origemDe(e)]}</span>${e.auto ? '<span class="badge badge-auto">auto</span>' : ''}${e.ded ? `<span class="badge badge-ded" title="Dedutível no IR">IR · ${DED_NOME[e.ded]}</span>` : ''}${e.casal ? '<span class="badge badge-casal">Casal</span>' : ''}${e.parc ? `<span class="badge">${e.parc.atual}/${e.parc.total}</span>` : ''}<span class="cat-label">${esc(e.categoria)}</span></div>
-      <span style="color:var(--muted);font-size:0.78rem;">${MESES[e.mes]}</span>
+      <span class="row-data" style="color:var(--muted);font-size:0.78rem;">${temData(e) ? dataCurta(e.data) : ''}</span>
       <span><span class="badge ${e.tipo === 'entrada' ? 'badge-income' : 'badge-expense'}">${e.tipo === 'entrada' ? 'Entrada' : 'Saída'}</span></span>
       <span><span class="badge ${e.fixo === 'fixo' ? 'badge-fixed' : 'badge-variable'}">${e.fixo === 'fixo' ? 'Fixo' : 'Var.'}</span></span>
       <span>${pay}</span>
@@ -2583,9 +2583,10 @@ async function baixar(nome, conteudo, mime) {
 
 function exportarExcel() {
   if (typeof XLSX === 'undefined') { avisar('A biblioteca do Excel não carregou. Verifique a internet e tente de novo.'); return; }
-  const lista = doAno().slice().sort((a, b) => a.mes - b.mes);
+  const lista = doAno().slice().sort((a, b) => a.mes - b.mes || (temData(a) ? a.data : '').localeCompare(temData(b) ? b.data : ''));
   if (!lista.length) { avisar(`Nenhum lançamento em ${ano} para exportar.`); return; }
   const linhas = lista.map(e => ({
+    'Data': temData(e) ? dataCurta(e.data) + '/' + e.data.slice(0, 4) : '',
     'Descrição': e.desc, 'Mês': MESES_LONGOS[e.mes], 'Ano': e.ano,
     'Tipo': e.tipo === 'entrada' ? 'Entrada' : 'Saída',
     'Fixo/Variável': e.fixo === 'fixo' ? 'Fixo' : 'Variável',
@@ -2599,7 +2600,7 @@ function exportarExcel() {
   }).filter(r => r['Renda (R$)'] || r['Despesas (R$)']);
   const wb = XLSX.utils.book_new();
   const ws1 = XLSX.utils.json_to_sheet(linhas);
-  ws1['!cols'] = [{ wch: 30 }, { wch: 11 }, { wch: 6 }, { wch: 9 }, { wch: 13 }, { wch: 10 }, { wch: 16 }, { wch: 12 }];
+  ws1['!cols'] = [{ wch: 11 }, { wch: 30 }, { wch: 11 }, { wch: 6 }, { wch: 9 }, { wch: 13 }, { wch: 10 }, { wch: 16 }, { wch: 12 }];
   XLSX.utils.book_append_sheet(wb, ws1, 'Lançamentos');
   const ws2 = XLSX.utils.json_to_sheet(resumo);
   ws2['!cols'] = [{ wch: 11 }, { wch: 13 }, { wch: 14 }, { wch: 12 }];
@@ -3061,7 +3062,7 @@ async function importarTx(ids, ignorar) {
     const s = sugestao(t), sel = document.getElementById('bx-cat-' + id), q = parseIso(t.data), casalChk = document.getElementById('bx-casal-' + id);
     if (sel && sel.value !== s.cat) aprenderRegra(t.desc || '', { categoria: sel.value });
     state.entries.push({ id: state.nextId++, desc: t.desc || 'Sem descrição', categoria: sel ? sel.value : s.cat, tipo: s.tipo, fixo: s.fixo, payment: s.payment,
-      val: Math.round(Math.abs(t.valor) * 100) / 100, mes: q.m, ano: q.y, auto: !(sel && sel.value !== s.cat), banco: t.id, cartao: !!t.cartao, casal: !!(casalChk && casalChk.checked), ...(t.parc ? { parc: { atual: t.parc[0], total: t.parc[1] } } : {}) });
+      val: Math.round(Math.abs(t.valor) * 100) / 100, mes: q.m, ano: q.y, ...(/^\d{4}-\d{2}-\d{2}$/.test(t.data || '') ? { data: t.data } : {}), auto: !(sel && sel.value !== s.cat), banco: t.id, cartao: !!t.cartao, casal: !!(casalChk && casalChk.checked), ...(t.parc ? { parc: { atual: t.parc[0], total: t.parc[1] } } : {}) });
     const ult = state.entries[state.entries.length - 1], dd = s.ded !== undefined ? s.ded : dedSugerida(ult); if (dd) ult.ded = dd;
     n++;
   }
@@ -3381,13 +3382,51 @@ function htmlStravaBarra() {
 async function setMeusNomes(v) { state.meusNomes = String(v).split(/[\n;]+/).map(x => x.trim()).filter(Boolean); await persistir(); renderConfig(); }
 async function regraDel(k) { delete state.regras[k]; await persistir(); renderConfig(); }
 async function regrasLimpar() { if (!(await confirmar('Esquecer todas as regras aprendidas? Os lançamentos já feitos não mudam.', { ok: 'Esquecer', danger: true }))) return; state.regras = {}; await persistir(); renderConfig(); }
+// Datas dos lançamentos antigos do banco: busca de novo na Pluggy, casa pelo ID da transação e só preenche o campo "data".
+const semDataBanco = () => state.entries.filter(e => e.banco && !temData(e));
+let datasOcupado = false;
+async function preencherDatasBanco() {
+  const faltam = semDataBanco();
+  if (!faltam.length) { avisar('Todos os lançamentos importados do banco já têm data.'); return; }
+  datasOcupado = true; renderConfig();
+  let achadas = {}, aviso = '';
+  try {
+    // Dados já baixados pelo painel (últimos 120 dias) + busca nova na Pluggy desde o mês anterior ao lançamento sem data mais antigo.
+    (BANCO ? BANCO.transacoes : []).forEach(t => { if (t.id && /^\d{4}-\d{2}-\d{2}$/.test(t.data || '')) achadas[t.id] = t.data; });
+    const ix = Math.min(...faltam.map(e => e.ano * 12 + e.mes)) - 1;
+    try { const j = await apiPainel('/api/pluggy/datas', { desde: `${Math.floor(ix / 12)}-${pad(ix % 12 + 1)}-01` }); Object.assign(achadas, j.datas || {}); if ((j.erros || []).length) aviso = `Alguns bancos não responderam (${j.erros.join('; ')}).`; }
+    catch (e) { aviso = `Não consegui buscar no banco agora (${e.message}). Usei só os movimentos já baixados (últimos 120 dias).`; }
+  } finally { datasOcupado = false; renderConfig(); }
+  const casam = faltam.filter(e => achadas[e.banco]);
+  const outroMes = casam.filter(e => { const q = parseIso(achadas[e.banco]); return q.m !== e.mes || q.y !== e.ano; });
+  const ex = casam.slice(0, 5).map(e => `• ${e.desc} · ${fmtBRL(e.val)} → ${dataCurta(achadas[e.banco])}/${achadas[e.banco].slice(0, 4)}`).join('\n');
+  const msg = `${faltam.length} ${faltam.length === 1 ? 'lançamento importado do banco está' : 'lançamentos importados do banco estão'} sem data.\n\n` +
+    `Encontrei no banco: ${casam.length}\nNão encontrei: ${faltam.length - casam.length} (continuam sem data)\n` +
+    (outroMes.length ? `Com data em mês diferente do lançamento: ${outroMes.length} (o mês do lançamento não muda)\n` : '') +
+    (ex ? `\nExemplos:\n${ex}\n` : '') + (aviso ? `\n${aviso}\n` : '') +
+    `\nSó o campo "data" é preenchido. Nada é apagado nem duplicado, e valores, categorias e totais não mudam.`;
+  if (!casam.length) { avisar(msg); return; }
+  if (!(await confirmar(msg, { titulo: 'Preencher datas', ok: `Gravar ${casam.length} ${casam.length === 1 ? 'data' : 'datas'}` }))) return;
+  // Trava de segurança: tudo além do campo "data" precisa ficar igual.
+  const semData = () => JSON.stringify(state.entries.map(({ data, ...r }) => r));
+  const antes = semData(); let n = 0;
+  for (const e of casam) if (!temData(e) && achadas[e.banco]) { e.data = achadas[e.banco]; n++; }
+  if (semData() !== antes) { avisar('Algo diferente da data mudaria. Não gravei nada; recarregue a página.'); return; }
+  await persistir(); renderTudo(); renderConfig();
+  avisar(`${n} ${n === 1 ? 'data gravada' : 'datas gravadas'}.`);
+}
+let regrasAbertas = false;
 function renderConfig() {
   const el = document.getElementById('cfg-regras'); if (!el) return;
-  const R = Object.entries(state.regras || {}).sort((a, b) => a[0].localeCompare(b[0]));
-  el.innerHTML = `<div class="data-card"><h3>Transferências entre suas contas</h3><p>Pix ou TED com estes nomes são tratados como movimentação entre contas suas: vêm desmarcados no Bancos e não entram na fatura. Um nome por linha.</p>
+  // Mais recentes primeiro: pela data em que aprendeu; as antigas (sem data) pela ordem em que foram guardadas.
+  const R = Object.entries(state.regras || {}).map((r, i) => [r, i]).sort((a, b) => ((b[0][1].em || 0) - (a[0][1].em || 0)) || (b[1] - a[1])).map(x => x[0]);
+  const linhaRegra = ([k, v]) => `<div class="home-row"><span style="flex:1">“${esc(k)}”<span class="meta">vira ${esc(v.categoria)}${v.ded ? ' · IR ' + DED_NOME[v.ded] : ''}</span></span><button class="btn-icon del" onclick="regraDel('${esc(k)}')" aria-label="Esquecer regra">✕</button></div>`;
+  const nSemData = semDataBanco().length;
+  el.innerHTML = (nSemData ? `<div class="data-card"><h3>Datas dos lançamentos do banco</h3><p>${nSemData} ${nSemData === 1 ? 'lançamento importado do banco está' : 'lançamentos importados do banco estão'} sem o dia da transação. O painel busca de novo no banco, mostra o resumo e só grava se você confirmar.</p><button class="btn-ghost" onclick="preencherDatasBanco()" ${datasOcupado ? 'disabled' : ''}>${datasOcupado ? 'Buscando…' : 'Buscar datas no banco'}</button></div>` : '') + `<div class="data-card"><h3>Transferências entre suas contas</h3><p>Pix ou TED com estes nomes são tratados como movimentação entre contas suas: vêm desmarcados no Bancos e não entram na fatura. Um nome por linha.</p>
     <textarea class="search-input" style="width:100%;min-height:4rem;" onchange="setMeusNomes(this.value)">${esc((state.meusNomes || ['Julia Christine de Lima Mota']).join('\n'))}</textarea></div>
     <div class="data-card"><h3>O que o painel aprendeu</h3><p>Quando você corrige a categoria de um lançamento (ou de um movimento do banco), o painel guarda a regra e usa nos próximos parecidos.</p>
-    ${R.map(([k, v]) => `<div class="home-row"><span style="flex:1">“${esc(k)}”<span class="meta">vira ${esc(v.categoria)}${v.ded ? ' · IR ' + DED_NOME[v.ded] : ''}</span></span><button class="btn-icon del" onclick="regraDel('${esc(k)}')" aria-label="Esquecer regra">✕</button></div>`).join('') || '<div class="home-empty">Nenhuma regra ainda. Corrija uma categoria em Lançamentos e ela aparece aqui.</div>'}
+    ${R.slice(0, 3).map(linhaRegra).join('') || '<div class="home-empty">Nenhuma regra ainda. Corrija uma categoria em Lançamentos e ela aparece aqui.</div>'}
+    ${R.length > 3 ? `<details class="regras-mais" ${regrasAbertas ? 'open' : ''} ontoggle="regrasAbertas = this.open"><summary>Ver mais (${R.length - 3})</summary>${R.slice(3).map(linhaRegra).join('')}</details>` : ''}
     ${R.length ? '<div class="form-actions" style="margin-top:0.8rem;"><button class="btn-ghost" onclick="regrasLimpar()">Esquecer todas</button></div>' : ''}</div>`;
 }
 
