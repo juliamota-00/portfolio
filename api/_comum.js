@@ -46,3 +46,19 @@ export async function pluggy(caminho, opcoes = {}) {
   if (!r.ok) { const e = new Error(j.message || ('Erro da Pluggy ' + r.status)); e.status = r.status; throw e; }
   return j;
 }
+
+// Transações pela API nova (GET /v2/transactions), que pagina por cursor ("next").
+export async function todasTransacoes(accountId, from, maxPaginas = 40) {
+  const out = [];
+  const base = `/v2/transactions?accountId=${encodeURIComponent(accountId)}&dateFrom=${from}T00:00:00.000Z`;
+  let caminho = base;
+  for (let i = 0; i < maxPaginas && caminho; i++) {
+    const j = await pluggy(caminho);
+    out.push(...(j.results || []));
+    const nx = j.next;
+    if (!nx) break;
+    if (/^https?:/i.test(nx)) { const u = new URL(nx); caminho = u.pathname + u.search; }
+    else caminho = base + '&after=' + encodeURIComponent(nx);
+  }
+  return out;
+}

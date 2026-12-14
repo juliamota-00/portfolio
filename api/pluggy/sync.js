@@ -1,24 +1,8 @@
 // Busca saldos, cartões e transações dos bancos conectados e grava no painel (documento "banco-dados").
 // Roda sozinho todo dia (agendamento da Vercel) e também pelo botão "Atualizar agora" do painel.
-import { usuarioDoPedido, comBanco, pluggy, pluggyConfigurada, env } from '../_comum.js';
+import { usuarioDoPedido, comBanco, pluggy, pluggyConfigurada, env, todasTransacoes } from '../_comum.js';
 
 const DIAS = 120;
-
-// Transações pela API nova (GET /v2/transactions), que pagina por cursor ("next").
-async function todasTransacoes(accountId, from) {
-  const out = [];
-  const base = `/v2/transactions?accountId=${encodeURIComponent(accountId)}&dateFrom=${from}T00:00:00.000Z`;
-  let caminho = base;
-  for (let i = 0; i < 40 && caminho; i++) {
-    const j = await pluggy(caminho);
-    out.push(...(j.results || []));
-    const nx = j.next;
-    if (!nx) break;
-    if (/^https?:/i.test(nx)) { const u = new URL(nx); caminho = u.pathname + u.search; }
-    else caminho = base + '&after=' + encodeURIComponent(nx);
-  }
-  return out;
-}
 
 async function sincronizarUsuario(db, userId, itens) {
   const from = new Date(Date.now() - DIAS * 864e5).toISOString().slice(0, 10);
