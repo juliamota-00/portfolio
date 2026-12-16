@@ -1943,13 +1943,22 @@ function faturasBanco(sempre) {
   cartoes.forEach(a => {
     // Fora da conta: pagamento de fatura e o crédito de "parcelar saldo da fatura" (as parcelas entram sozinhas, mês a mês).
     const txs = BANCO.transacoes.filter(t => t.conta === a.id && !ehInterno(t) && !(t.valor < 0 && /saldo (de |da )?fatura/i.test(t.desc || '')));
-    const ciclo = (ini, fim) => { const l = txs.filter(t => t.data > ini && t.data <= fim); return { valor: r2(l.reduce((s, t) => s + t.valor, 0)), n: l.length }; };
     const nome = `${a.banco} · ${a.nome}`, bills = a.faturas || [];
-    const add = (venc, v, fonte, extra) => { if (venc < hj) return; const k = a.id + '|' + venc.slice(0, 7);
-      out.push({ id: a.id, k, nome, venc, valor: man[k] != null ? man[k] : Math.max(0, v), fonte: man[k] != null ? 'manual' : fonte, ...extra }); };
     const venc = a.vencFatura ? a.vencFatura.slice(0, 10) : null;
     // Alguns bancos (ex.: Santander) mandam só o vencimento. Sem o fechamento, considera 4 dias antes do vencimento.
     const fech = a.fechFatura ? a.fechFatura.slice(0, 10) : venc ? somarDias(venc, -4) : null;
+    // Parcelas: o banco só manda as que já caíram. As próximas são previstas a partir da última de cada compra
+    // (mesma descrição e mesmo total de parcelas), uma por fatura, até a última. Compra estornada depois sai da previsão.
+    const diaFech = fech ? parseIso(fech).d : 31, idxFat = d => { const q = parseIso(d); return q.y * 12 + q.m + (q.d > diaFech ? 1 : 0); };
+    const series = {};
+    txs.filter(t => t.parc && t.parc[1] > 1 && t.valor > 0).forEach(t => { const k = semAcento(t.desc).replace(/\s+/g, ' ').trim() + '|' + t.parc[1], o = series[k];
+      if (!o || t.parc[0] > o.parc[0]) series[k] = t; });
+    const estornada = t => BANCO.transacoes.some(x => x.conta === a.id && x.data >= t.data && Math.abs(x.valor + t.valor) < 0.01 && /^est\b|estorno/i.test(x.desc || ''));
+    const vivas = Object.values(series).filter(t => t.parc[0] < t.parc[1] && !estornada(t));
+    const parcelasNa = fim => vivas.reduce((s, t) => { const j = idxFat(fim) - idxFat(t.data); return s + (j >= 1 && t.parc[0] + j <= t.parc[1] ? t.valor : 0); }, 0);
+    const ciclo = (ini, fim) => { const l = txs.filter(t => t.data > ini && t.data <= fim), pp = parcelasNa(fim); return { valor: r2(l.reduce((s, t) => s + t.valor, 0) + pp), n: l.length, ...(pp ? { parcelas: r2(pp) } : {}) }; };
+    const add = (venc, v, fonte, extra) => { if (venc < hj) return; const k = a.id + '|' + venc.slice(0, 7);
+      out.push({ id: a.id, k, nome, venc, valor: man[k] != null ? man[k] : Math.max(0, v), fonte: man[k] != null ? 'manual' : fonte, ...extra }); };
     if (fech && venc) {
       if (fech >= hj) {
         bills.filter(b => b.venc >= hj && b.venc < venc).forEach(b => add(b.venc, b.valor, 'banco'));
@@ -1957,8 +1966,11 @@ function faturasBanco(sempre) {
       } else {
         const b = bills.find(b => Math.abs(difDias(b.venc, venc)) <= 4), x = ciclo(addMes(fech, -1), fech);
         add(venc, b ? b.valor : x.valor, b ? 'banco' : 'fechada', { n: x.n });
-        const y = ciclo(fech, addMes(fech, 1)); add(addMes(venc, 1), y.valor, 'aberta', { fecha: addMes(fech, 1), n: y.n });
+        const y = ciclo(fech, addMes(fech, 1)); add(addMes(venc, 1), y.valor, 'aberta', { fecha: addMes(fech, 1), n: y.n, ...(y.parcelas ? { parcelas: y.parcelas } : {}) });
       }
+      // Faturas seguintes: só as parcelas que já estão no cartão (compras novas ainda não entram).
+      const ult = out.filter(f => f.id === a.id).pop();
+      if (ult && vivas.length) for (let j = 1; j <= 12; j++) { const fj = addMes(ult.fecha || fech, j), v = r2(parcelasNa(fj)); if (v > 0) add(addMes(ult.venc, j), v, 'parcelas', { fecha: fj }); }
     } else {
       bills.filter(b => b.venc >= hj).forEach(b => add(b.venc, b.valor, 'banco'));
       if (!out.some(f => f.id === a.id)) { const x = ciclo(somarDias(hj, -30), hj); const pv = proxVenc(); add(iso(pv.y, pv.m, Math.min(Number(c.cartaoDia) || 1, diasNoMes(pv.y, pv.m))), x.valor, 'aberta', { n: x.n }); }
@@ -1971,7 +1983,7 @@ async function setFatManual(k, v) {
   if (String(v).trim() === '' || isNaN(n)) delete m[k]; else m[k] = n;
   await persistir(); renderCaixa();
 }
-const FONTE_FAT = { banco: 'valor fechado pelo banco', fechada: 'fechada · soma das compras do ciclo', aberta: 'ainda aberta · compras até agora', manual: 'valor informado por você' };
+const FONTE_FAT = { banco: 'valor fechado pelo banco', fechada: 'fechada · soma das compras do ciclo', aberta: 'ainda aberta · compras até agora + parcelas', parcelas: 'só as parcelas já compradas (compras novas somam)', manual: 'valor informado por você' };
 
 function fluxo35() {
   const c = state.caixa, hj = hoje(), mov = [], FB = faturasBanco();
