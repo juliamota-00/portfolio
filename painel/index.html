@@ -1947,15 +1947,17 @@ function faturasBanco(sempre) {
     const venc = a.vencFatura ? a.vencFatura.slice(0, 10) : null;
     // Alguns bancos (ex.: Santander) mandam só o vencimento. Sem o fechamento, considera 4 dias antes do vencimento.
     const fech = a.fechFatura ? a.fechFatura.slice(0, 10) : venc ? somarDias(venc, -4) : null;
-    // Parcelas: o banco só manda as que já caíram. As próximas são previstas a partir da última de cada compra
-    // (mesma descrição e mesmo total de parcelas), uma por fatura, até a última. Compra estornada depois sai da previsão.
+    // Parcelas: o banco só manda as que já caíram (e com a data da compra, não da fatura). A última parcela conhecida de cada
+    // compra (mesma descrição e mesmo total de parcelas) é tratada como já cobrada na última fatura fechada; as seguintes
+    // entram uma por fatura, até a última. Parcela que surgiu depois do fechamento está na fatura aberta. Compra estornada sai.
     const diaFech = fech ? parseIso(fech).d : 31, idxFat = d => { const q = parseIso(d); return q.y * 12 + q.m + (q.d > diaFech ? 1 : 0); };
     const series = {};
     txs.filter(t => t.parc && t.parc[1] > 1 && t.valor > 0).forEach(t => { const k = semAcento(t.desc).replace(/\s+/g, ' ').trim() + '|' + t.parc[1], o = series[k];
       if (!o || t.parc[0] > o.parc[0]) series[k] = t; });
     const estornada = t => BANCO.transacoes.some(x => x.conta === a.id && x.data >= t.data && Math.abs(x.valor + t.valor) < 0.01 && /^est\b|estorno/i.test(x.desc || ''));
     const vivas = Object.values(series).filter(t => t.parc[0] < t.parc[1] && !estornada(t));
-    const parcelasNa = fim => vivas.reduce((s, t) => { const j = idxFat(fim) - idxFat(t.data); return s + (j >= 1 && t.parc[0] + j <= t.parc[1] ? t.valor : 0); }, 0);
+    const ultFech = fech ? (fech < hj ? fech : addMes(fech, -1)) : hj;
+    const parcelasNa = fim => vivas.reduce((s, t) => { const j = idxFat(fim) - (t.data <= ultFech ? idxFat(ultFech) : idxFat(t.data)); return s + (j >= 1 && t.parc[0] + j <= t.parc[1] ? t.valor : 0); }, 0);
     const ciclo = (ini, fim) => { const l = txs.filter(t => t.data > ini && t.data <= fim), pp = parcelasNa(fim); return { valor: r2(l.reduce((s, t) => s + t.valor, 0) + pp), n: l.length, ...(pp ? { parcelas: r2(pp) } : {}) }; };
     const add = (venc, v, fonte, extra) => { if (venc < hj) return; const k = a.id + '|' + venc.slice(0, 7);
       out.push({ id: a.id, k, nome, venc, valor: man[k] != null ? man[k] : Math.max(0, v), fonte: man[k] != null ? 'manual' : fonte, ...extra }); };
