@@ -42,6 +42,9 @@ window.montarDemo = function () {
     if (m === -2) L(m, 'Tênis de corrida', 399.9, 'Roupas e acessórios', { payment: 'credito', parc: { atual: 3, total: 3 } });
     if (m === -1) L(m, 'Presente de aniversário', 150, 'Presentes', { payment: 'pix' });
     if (m === 0) L(m, 'Investimento - reserva', 600, 'Investimentos', { payment: 'pix' });
+    // Reembolsos: o parceiro manda a metade dele dos gastos do casal; amiga devolve parte de um gasto. Abatem o gasto em vez de virar renda.
+    if (!atual) L(m, 'Pix recebido Rafael Exemplo', -Math.round((180 * var_(2) + 320 * var_(3)) / 2), 'Reembolso do casal', { payment: 'pix', casal: true, reembolso: true });
+    if (m === -1) { L(m, 'Sorveteria', 32, 'Alimentação › Doces e guloseimas', { payment: 'credito' }); L(m, 'Pix recebido Bia Exemplo (metade do sorvete)', -16, 'Alimentação › Doces e guloseimas', { payment: 'pix', reembolso: true }); }
   }
   const uid = () => ++uidN;
   const notes = [
@@ -86,7 +89,7 @@ window.montarDemo = function () {
     orc: { limites: { 'Alimentação': 1250, 'Transporte': 400, 'Lazer': 250, 'Moradia': 2450, 'Fixos Digitais': 80, 'Pets': 200 } },
     metas: [{ id: uid(), nome: 'Viagem de férias', alvo: 6000, guardado: 2100, prazo: iso(noMes(7, 1)).slice(0, 7) }, { id: uid(), nome: 'Reserva de emergência', alvo: 20000, guardado: 8400, prazo: '' }],
     pomo: {}, bancoVistos: {}, regras: { 'mercado': { categoria: 'Alimentação' }, 'drogasil': { categoria: 'Saúde' }, 'shell': { categoria: 'Transporte' }, 'petz': { categoria: 'Pets' }, 'ifood': { categoria: 'Alimentação' } }, salario: { bruto: 7500, dia: 5, diasUteis: 22, vrDia: 40, descBenef: 10, plano: 0, outros: 0, vrPct: 30, entradaId: null },
-    beneficios: {}, assin: { ignorar: {} }, treino: { academia, metaSemana: 3 }, meusNomes: ['Ana Exemplo da Silva'], _ts: Date.now()
+    beneficios: {}, assin: { ignorar: {} }, treino: { academia, metaSemana: 3 }, meusNomes: ['Ana Exemplo da Silva'], parceiro: ['Rafael Exemplo'], _ts: Date.now()
   };
   const tx = (k, conta, desc, valor, extra) => ({ id: 'dtx' + (++uidN), conta, banco: conta.startsWith('nu') ? 'Nubank' : 'Itaú', cartao: conta === 'nu-cc', data: dia(k), desc, valor, tipo: valor < 0 ? 'DEBIT' : 'CREDIT', cat: '', parc: null, status: 'POSTED', ...(extra || {}) });
   const transacoes = [
@@ -94,7 +97,7 @@ window.montarDemo = function () {
     tx(-1, 'nu-conta', 'Transferência recebida Ana Exemplo da Silva', 500), tx(-2, 'nu-cc', 'Drogaria São Paulo', 47.9), tx(-3, 'nu-cc', 'Cobasi - ração', 132),
     tx(-3, 'itau-cc', 'PIX ENVIADO Marina Costa', -80), tx(-4, 'nu-cc', 'Uber *Trip', 18.4), tx(-5, 'nu-cc', 'Renner', 159.9, { parc: [1, 2] }),
     tx(-6, 'itau-cc', 'Pagamento cartão de crédito Nubank', -1830.2), tx(-7, 'nu-cc', 'Pão de Açúcar', 236.75), tx(-8, 'nu-cc', 'Netflix.com', 44.9),
-    tx(-9, 'itau-cc', 'Sabesp - conta de água', -42.3), tx(-10, 'nu-cc', 'O Boticário', 89.9)
+    tx(-9, 'itau-cc', 'Sabesp - conta de água', -42.3), tx(-2, 'itau-cc', 'PIX RECEBIDO Rafael Exemplo', 245), tx(-4, 'itau-cc', 'PIX RECEBIDO Bia Exemplo', 15), tx(-10, 'nu-cc', 'O Boticário', 89.9)
   ];
   const banco = {
     atualizado: new Date(Date.now() - 3 * 36e5).toISOString(),
