@@ -576,6 +576,7 @@ footer a { color: var(--gold); text-decoration: none; }
       <div class="metric-card"><div class="metric-label">% renda gasta</div><div class="metric-value" id="vg-pct">—</div><div class="budget-bar-bg"><div class="budget-bar-fill" id="vg-bar" style="width:0%"></div></div></div>
     </div>
     <div style="margin-bottom:1rem;"><select class="pill-select month-filter" id="vg-month-filter" onchange="renderVisaoGeral()"></select></div>
+    <div id="vg-casal"></div>
     <div class="charts-grid">
       <div class="chart-card"><div class="chart-title">Renda vs despesas por mês</div><div class="chart-canvas-wrap"><canvas id="chart-monthly"></canvas></div></div>
       <div class="chart-card"><div class="chart-title">Despesas por categoria</div><div class="chart-canvas-wrap"><canvas id="chart-cat"></canvas></div></div>
@@ -596,7 +597,7 @@ footer a { color: var(--gold); text-decoration: none; }
         <div class="field"><label for="inp-year">Ano</label><input type="number" id="inp-year" min="2000" max="2100" /></div>
       </div>
       <div class="form-row form-row-4b">
-        <div class="field"><label for="inp-type">Tipo</label><select id="inp-type"><option value="">Automático</option><option value="entrada">Entrada</option><option value="saida">Saída</option></select></div>
+        <div class="field"><label for="inp-type">Tipo</label><select id="inp-type"><option value="">Automático</option><option value="entrada">Entrada</option><option value="saida">Saída</option><option value="reembolso">Reembolso (abate um gasto)</option></select></div>
         <div class="field"><label for="inp-fix">Fixo / variável</label><select id="inp-fix"><option value="">Automático</option><option value="fixo">Fixo</option><option value="variavel">Variável</option></select></div>
         <div class="field"><label for="inp-payment">Pagamento</label><select id="inp-payment"><option value="">Automático</option><option value="credito">Crédito</option><option value="debito">Débito</option><option value="pix">Pix / outros</option></select></div>
         <label class="check-field" id="casal-wrap" style="margin:0.4rem 0 0;"><input type="checkbox" id="inp-casal" /> Cartão compartilhado (casal)</label>
@@ -893,7 +894,7 @@ const Store = {
 // ═══════════════════════════════════════════════
 const MESES = ['Jan','Fev','Mar','Abr','Maio','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const MESES_LONGOS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-const CATEGORIAS_BASE = ['Renda','Moradia','Alimentação','Transporte','Saúde','Lazer','Presentes','Beleza e cuidados','Roupas e acessórios','Pets','Fixos Digitais','Financeiro','Projetos','Casa','Investimentos','Geral'];
+const CATEGORIAS_BASE = ['Renda','Moradia','Alimentação','Transporte','Saúde','Lazer','Presentes','Beleza e cuidados','Roupas e acessórios','Pets','Fixos Digitais','Financeiro','Projetos','Casa','Investimentos','Reembolso do casal','Geral'];
 // Subcategorias: guardadas como "Pai › Sub" na própria categoria do lançamento (sem mudar o formato dos dados).
 const SUBCATEGORIAS = {
   'Moradia': ['Aluguel e CDHU', 'Condomínio', 'Luz', 'Água', 'Gás', 'IPTU', 'Internet'],
@@ -989,6 +990,23 @@ function aprenderRegra(desc, dados, idsIgnorar) {
   return n;
 }
 
+// ---- Gastos do casal: quanto é a parte do parceiro e quanto ele já mandou ----
+function contaCasal(lista) {
+  const gastos = soma(lista.filter(e => e.casal && e.tipo === 'saida' && !e.reembolso));
+  const pago = -soma(lista.filter(e => e.casal && e.reembolso));
+  const parte = Math.round(gastos / 2 * 100) / 100;
+  return { gastos, parte, pago, falta: Math.round((parte - pago) * 100) / 100 };
+}
+function renderCasalResumo(scope, label, mf) {
+  const el = document.getElementById('vg-casal'); if (!el) return;
+  const c = contaCasal(scope), nome = nomeParceiro();
+  if (!c.gastos && !c.pago) { el.innerHTML = ''; return; }
+  const ano_ = contaCasal(doAno());
+  const fim = c.falta > 0.009 ? `Falta ${nome} mandar <b class="money">${fmtBRL(c.falta)}</b>.` : c.falta < -0.009 ? `${nome} mandou <b class="money">${fmtBRL(-c.falta)}</b> a mais.` : 'Está tudo acertado.';
+  const noAno = mf !== 'all' && Math.abs(ano_.falta - c.falta) > 0.009 ? ` No ano, ${ano_.falta > 0 ? `falta <span class="money">${fmtBRL(ano_.falta)}</span>` : ano_.falta < 0 ? `${nome} mandou <span class="money">${fmtBRL(-ano_.falta)}</span> a mais` : 'está acertado'}.` : '';
+  el.innerHTML = `<div class="insights" style="margin-bottom:1rem;"><div class="insights-title">Gastos do casal · ${label}</div><div class="insight-text">Vocês gastaram <b class="money">${fmtBRL(c.gastos)}</b> juntos. A parte ${daParceiro()} é <b class="money">${fmtBRL(c.parte)}</b> e ${nome} já mandou <b class="money">${fmtBRL(c.pago)}</b>. ${fim}${noAno}</div></div>`;
+}
+
 // ═══════════════════════════════════════════════
 // LANÇAMENTOS: SALVAR / EDITAR / REMOVER
 // ═══════════════════════════════════════════════
@@ -1027,6 +1045,8 @@ async function salvarLancamento() {
     auto: usouAuto,
     casal: document.getElementById('inp-casal').checked
   };
+  // Reembolso: alguém devolveu parte de um gasto seu. Fica como gasto negativo, para abater a categoria em vez de contar como renda.
+  if (escolhido.tipo === 'reembolso' || (escolhido.tipo === '' && editId !== null && (state.entries.find(x => x.id === editId) || {}).reembolso)) { dados.tipo = 'saida'; dados.val = -Math.abs(val); dados.reembolso = true; }
   if (!editId) { const dd = auto.ded !== undefined ? auto.ded : dedSugerida({ desc, categoria: dados.categoria }); if (dd) dados.ded = dd; }
 
   if (editId !== null) {
@@ -1035,6 +1055,7 @@ async function salvarLancamento() {
     if (e) {
       mudouCat = escolhido.categoria && escolhido.categoria !== e.categoria;
       Object.assign(e, dados); if (parc) e.parc = parc; else delete e.parc;
+      if (!dados.reembolso) delete e.reembolso;
       if (mudouCat) { e.auto = false; aprendeu = aprenderRegra(e.desc, { categoria: e.categoria }, [e.id]); }
     }
     statusEl.textContent = 'Lançamento atualizado.' + (mudouCat ? ` Aprendi: "${chaveDesc(e.desc)}" vira ${e.categoria} daqui pra frente${aprendeu ? ` (e ajustei ${aprendeu} ${aprendeu === 1 ? 'parecido' : 'parecidos'})` : ''}.` : '');
@@ -1062,10 +1083,10 @@ function editarLancamento(id) {
   if (!e) return;
   editId = id;
   document.getElementById('inp-desc').value = e.desc;
-  document.getElementById('inp-val').value = e.val;
+  document.getElementById('inp-val').value = Math.abs(e.val);
   document.getElementById('inp-month').value = e.mes;
   document.getElementById('inp-year').value = e.ano;
-  document.getElementById('inp-type').value = e.tipo;
+  document.getElementById('inp-type').value = e.tipo === 'saida' && e.val < 0 ? 'reembolso' : e.tipo;
   document.getElementById('inp-fix').value = e.fixo;
   document.getElementById('inp-payment').value = e.payment;
   document.getElementById('inp-cat').value = e.categoria;
@@ -1217,6 +1238,8 @@ function renderVisaoGeral() {
   ['vg-income-sub', 'vg-expense-sub', 'vg-balance-sub'].forEach(id => document.getElementById(id).textContent = label);
   document.getElementById('header-sub').textContent = `${fmtBRL(income)} de renda · ${fmtBRL(expense)} de despesas · saldo ${fmtBRL(balance)} (${label})`;
 
+  renderCasalResumo(scope, label, mf);
+
   const alertEl = document.getElementById('alert-container');
   if (!state.entries.length) alertEl.innerHTML = '<div class="alert-banner info">Nenhum lançamento ainda. Adicione na aba Lançamentos ou importe um arquivo na aba Dados.</div>';
   else if (pct > 85) alertEl.innerHTML = `<div class="alert-banner">Atenção: as despesas somam ${pct}% da renda no período.</div>`;
@@ -1235,7 +1258,7 @@ function renderVisaoGeral() {
   const saidas = scope.filter(e => e.tipo === 'saida');
   const cats = [...new Set(saidas.map(e => e.categoria))];
   const valsCat = cats.map(c => soma(saidas.filter(e => e.categoria === c)));
-  const ordem = cats.map((c, i) => i).sort((a, b) => valsCat[b] - valsCat[a]);
+  const ordem = cats.map((c, i) => i).filter(i => valsCat[i] > 0).sort((a, b) => valsCat[b] - valsCat[a]);
   desenhar('chart-cat', {
     type: 'doughnut',
     data: { labels: ordem.map(i => cats[i]), datasets: [{ data: ordem.map(i => valsCat[i]), backgroundColor: ordem.map(i => catColor(cats[i])), borderWidth: 2, borderColor: '#fff' }] },
@@ -1314,18 +1337,18 @@ function renderTabela() {
     html += `<div class="table-row">
       <div class="row-desc"><input type="checkbox" class="lx-sel" ${LX_SEL.has(e.id) ? 'checked' : ''} onchange="lxSel(${e.id}, this.checked)" aria-label="Selecionar" /><span class="row-desc-text">${esc(e.desc)}</span><span class="badge badge-orig" title="Origem">${ORIG_NOME[origemDe(e)]}</span>${e.auto ? '<span class="badge badge-auto">auto</span>' : ''}${e.ded ? `<span class="badge badge-ded" title="Dedutível no IR">IR · ${DED_NOME[e.ded]}</span>` : ''}${e.casal ? '<span class="badge badge-casal">Casal</span>' : ''}${e.parc ? `<span class="badge">${e.parc.atual}/${e.parc.total}</span>` : ''}<span class="cat-label">${esc(e.categoria)}</span></div>
       <span class="row-data" style="color:var(--muted);font-size:0.78rem;">${temData(e) ? dataCurta(e.data) : ''}</span>
-      <span><span class="badge ${e.tipo === 'entrada' ? 'badge-income' : 'badge-expense'}">${e.tipo === 'entrada' ? 'Entrada' : 'Saída'}</span></span>
+      <span><span class="badge ${e.tipo === 'entrada' || e.val < 0 ? 'badge-income' : 'badge-expense'}">${e.tipo === 'entrada' ? 'Entrada' : e.val < 0 ? (e.reembolso ? 'Reembolso' : 'Estorno') : 'Saída'}</span></span>
       <span><span class="badge ${e.fixo === 'fixo' ? 'badge-fixed' : 'badge-variable'}">${e.fixo === 'fixo' ? 'Fixo' : 'Var.'}</span></span>
       <span>${pay}</span>
-      <span class="${e.tipo === 'entrada' ? 'amount-pos' : 'amount-neg'}">${e.tipo === 'entrada' ? '+' : '−'}${fmtBRL(e.val)}</span>
+      <span class="${e.tipo === 'entrada' || e.val < 0 ? 'amount-pos' : 'amount-neg'}" ${e.tipo === 'saida' && e.val < 0 ? 'title="Abate o gasto da categoria"' : ''}>${e.tipo === 'entrada' || e.val < 0 ? '+' : '−'}${fmtBRL(Math.abs(e.val))}</span>
       <span class="row-actions">
         <button class="btn-icon" onclick="editarLancamento(${e.id})" title="Editar" aria-label="Editar">✎</button>
         <button class="btn-icon del" onclick="removerLancamento(${e.id})" title="Remover" aria-label="Remover">✕</button>
       </span>
     </div>`;
   }
-  const saidasCasal = lista.filter(e => e.tipo === 'saida');
-  const resumoCasal = filtros.casal === 'sim' ? `<div class="month-divider"><span>Cartão do casal · ${saidasCasal.length} ${saidasCasal.length === 1 ? 'gasto' : 'gastos'}</span><span>−${fmtBRL(soma(saidasCasal))}</span></div>` : '';
+  const saidasCasal = lista.filter(e => e.tipo === 'saida' && !e.reembolso), cc = contaCasal(lista);
+  const resumoCasal = filtros.casal === 'sim' ? `<div class="month-divider"><span>Cartão do casal · ${saidasCasal.length} ${saidasCasal.length === 1 ? 'gasto' : 'gastos'} · parte ${daParceiro()}: ${fmtBRL(cc.parte)} · ${nomeParceiro()} mandou ${fmtBRL(cc.pago)}</span><span>−${fmtBRL(cc.gastos)}</span></div>` : '';
   body.innerHTML = resumoCasal + html;
 }
 
@@ -1918,12 +1941,15 @@ function faturasBanco(sempre) {
   const cartoes = cartoesBanco(); if (!cartoes.length) return null;
   const hj = hoje(), out = [], man = c.fatManual || {};
   cartoes.forEach(a => {
-    const txs = BANCO.transacoes.filter(t => t.conta === a.id && !ehInterno(t));
+    // Fora da conta: pagamento de fatura e o crédito de "parcelar saldo da fatura" (as parcelas entram sozinhas, mês a mês).
+    const txs = BANCO.transacoes.filter(t => t.conta === a.id && !ehInterno(t) && !(t.valor < 0 && /saldo (de |da )?fatura/i.test(t.desc || '')));
     const ciclo = (ini, fim) => { const l = txs.filter(t => t.data > ini && t.data <= fim); return { valor: r2(l.reduce((s, t) => s + t.valor, 0)), n: l.length }; };
     const nome = `${a.banco} · ${a.nome}`, bills = a.faturas || [];
     const add = (venc, v, fonte, extra) => { if (venc < hj) return; const k = a.id + '|' + venc.slice(0, 7);
       out.push({ id: a.id, k, nome, venc, valor: man[k] != null ? man[k] : Math.max(0, v), fonte: man[k] != null ? 'manual' : fonte, ...extra }); };
-    const fech = a.fechFatura ? a.fechFatura.slice(0, 10) : null, venc = a.vencFatura ? a.vencFatura.slice(0, 10) : null;
+    const venc = a.vencFatura ? a.vencFatura.slice(0, 10) : null;
+    // Alguns bancos (ex.: Santander) mandam só o vencimento. Sem o fechamento, considera 4 dias antes do vencimento.
+    const fech = a.fechFatura ? a.fechFatura.slice(0, 10) : venc ? somarDias(venc, -4) : null;
     if (fech && venc) {
       if (fech >= hj) {
         bills.filter(b => b.venc >= hj && b.venc < venc).forEach(b => add(b.venc, b.valor, 'banco'));
@@ -2588,7 +2614,7 @@ function exportarExcel() {
   const linhas = lista.map(e => ({
     'Data': temData(e) ? dataCurta(e.data) + '/' + e.data.slice(0, 4) : '',
     'Descrição': e.desc, 'Mês': MESES_LONGOS[e.mes], 'Ano': e.ano,
-    'Tipo': e.tipo === 'entrada' ? 'Entrada' : 'Saída',
+    'Tipo': e.tipo === 'entrada' ? 'Entrada' : e.val < 0 ? (e.reembolso ? 'Reembolso' : 'Estorno') : 'Saída',
     'Fixo/Variável': e.fixo === 'fixo' ? 'Fixo' : 'Variável',
     'Pagamento': e.payment === 'credito' ? 'Crédito' : e.payment === 'debito' ? 'Débito' : 'Pix',
     'Categoria': e.categoria, 'Casal': e.casal ? 'Sim' : '', 'Valor (R$)': e.tipo === 'entrada' ? e.val : -e.val
@@ -2605,12 +2631,13 @@ function exportarExcel() {
   const ws2 = XLSX.utils.json_to_sheet(resumo);
   ws2['!cols'] = [{ wch: 11 }, { wch: 13 }, { wch: 14 }, { wch: 12 }];
   XLSX.utils.book_append_sheet(wb, ws2, 'Resumo mensal');
-  const casalSaidas = lista.filter(e => e.casal && e.tipo === 'saida');
-  if (casalSaidas.length) {
-    const porMes = MESES.map((_, i) => { const s = casalSaidas.filter(e => e.mes === i); return { 'Mês': MESES_LONGOS[i], 'Gasto no cartão do casal (R$)': soma(s), 'Lançamentos': s.length }; }).filter(r => r['Lançamentos']);
-    porMes.push({ 'Mês': 'Total', 'Gasto no cartão do casal (R$)': soma(casalSaidas), 'Lançamentos': casalSaidas.length });
+  const casalLista = lista.filter(e => e.casal && e.tipo === 'saida'), nomeP = nomeParceiro();
+  if (casalLista.length) {
+    const linhaCasal = (mes, s) => { const c = contaCasal(s); return { 'Mês': mes, 'Gasto do casal (R$)': c.gastos, [`Parte ${daParceiro()} (R$)`]: c.parte, [`${nomeP} mandou (R$)`]: c.pago, 'Falta (R$)': c.falta }; };
+    const porMes = MESES.map((_, i) => linhaCasal(MESES_LONGOS[i], casalLista.filter(e => e.mes === i))).filter(r => r['Gasto do casal (R$)'] || r[`${nomeP} mandou (R$)`]);
+    porMes.push(linhaCasal('Total', casalLista));
     const ws3 = XLSX.utils.json_to_sheet(porMes);
-    ws3['!cols'] = [{ wch: 14 }, { wch: 30 }, { wch: 13 }];
+    ws3['!cols'] = [{ wch: 14 }, { wch: 20 }, { wch: 22 }, { wch: 22 }, { wch: 12 }];
     XLSX.utils.book_append_sheet(wb, ws3, 'Cartão do casal');
   }
   baixar(`financas_julia_${ano}.xlsx`, XLSX.write(wb, { bookType: 'xlsx', type: 'array' }));
@@ -2748,7 +2775,7 @@ const saidasMes = (y, m) => state.entries.filter(e => e.tipo === 'saida' && e.an
 const gastoMes = (y, m) => soma(saidasMes(y, m));
 const rendaMes = (y, m) => soma(state.entries.filter(e => e.tipo === 'entrada' && e.ano === y && e.mes === m));
 const gastoCatMes = (c, y, m) => soma(saidasMes(y, m).filter(e => e.categoria === c));
-const CATS_SEM_LIMITE = ['Renda', 'Investimentos'];
+const CATS_SEM_LIMITE = ['Renda', 'Investimentos', 'Reembolso do casal'];
 // Média de fn nos até n meses com gasto antes do índice ix (sem contar ix).
 function mediaAntes(fn, ix, n = 3) {
   const vals = [];
@@ -2968,6 +2995,7 @@ async function loadBanco() {
     }
     BANCO_ITENS.forEach(i => { i.banco = nomeCurto(i.banco); });
     if (state.caixa.usarBancos) aplicarBancosNoCaixa(false);
+    autoIgnorarInternos();
     if (['bancos', 'caixa', 'visao-geral', 'lancamentos'].includes(abaAtual)) renderTudo();
   } catch (e) {}
 }
@@ -3042,17 +3070,33 @@ const MAPA_CAT = [
 // Movimentos que não são gasto de verdade (pagar a fatura, transferir entre contas suas, aplicar/resgatar)
 const semAcento = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const meusNomes = () => (state.meusNomes || ['julia christine de lima mota']).map(semAcento).filter(n => n.length > 5);
-const ehInterno = t => meusNomes().some(n => semAcento(t.desc).includes(n.slice(0, Math.max(15, n.indexOf(' ', 12))))) || /credit card payment|same ownership|transfer.*own|investments? (application|redemption)|pagamento de fatura|pgto fatura|pag fatura|pagamento (de |do )?cart[aã]o|pagto cart[aã]o|aplica[cç][aã]o|resgate/i.test((t.cat || '') + ' ' + (t.desc || ''));
+const nomesParceiro = () => (state.parceiro || ['Henrique Domingues']).map(x => String(x).trim()).filter(Boolean);
+const nomeParceiro = () => (nomesParceiro()[0] || 'Parceiro').split(/\s+/)[0].toLowerCase().replace(/^./, x => x.toUpperCase());
+const daParceiro = () => (/a$/i.test(nomeParceiro()) ? 'da ' : 'do ') + nomeParceiro();
+const ehDoParceiro = t => { const d = semAcento(t.desc); return nomesParceiro().map(semAcento).filter(n => n.length > 3).some(n => d.includes(n)); };
+// Entrada numa categoria de gasto (ex.: amiga devolveu metade do sorvete) = reembolso: abate o gasto, não conta como renda.
+const ehCatReembolso = c => !['Renda', 'Investimentos'].includes(String(c || '').split(SEP_SUB)[0]);
+const ehInterno = t => meusNomes().some(n => semAcento(t.desc).includes(n.slice(0, Math.max(15, n.indexOf(' ', 12))))) || /credit card payment|same ownership|same person transfer|transfer.*own|investments? (application|redemption)|pagamento de fatura|pgto fatura|pag fatura|pagamento (de |do )?cart[aã]o|pagto cart[aã]o|aplica[cç][aã]o|resgate/i.test((t.cat || '') + ' ' + (t.desc || ''));
 function sugestao(t) {
   const regra = autoClassificar(t.desc || '');
   let cat = regra.categoria;
   if (cat === 'Geral') { const m = MAPA_CAT.find(([re]) => re.test(t.cat || '')); if (m) cat = m[1]; }
   const entrada = t.cartao ? t.valor < 0 : t.valor > 0;
   if (entrada && cat === 'Geral') cat = 'Renda';
-  return { cat, ...(regra.ded !== undefined ? { ded: regra.ded } : {}), tipo: entrada ? 'entrada' : 'saida', fixo: regra.fixo || 'variavel', payment: t.cartao ? 'credito' : (/pix/i.test(t.desc) ? 'pix' : 'debito') };
+  const casal = entrada && !t.cartao && ehDoParceiro(t);
+  if (casal) cat = 'Reembolso do casal';
+  return { cat, casal, ...(regra.ded !== undefined ? { ded: regra.ded } : {}), tipo: entrada ? 'entrada' : 'saida', fixo: regra.fixo || 'variavel', payment: t.cartao ? 'credito' : (/pix/i.test(t.desc) ? 'pix' : 'debito') };
 }
 const vistos = () => state.bancoVistos || (state.bancoVistos = {});
 const pendentes = () => (BANCO ? BANCO.transacoes : []).filter(t => !vistos()[t.id] && t.status !== 'PENDING');
+// Transferências entre contas suas e pagamento de fatura: o painel ignora sozinho, sem precisar revisar.
+function autoIgnorarInternos() {
+  if (!BANCO || !state) return 0;
+  let n = 0;
+  for (const t of BANCO.transacoes || []) if (!vistos()[t.id] && t.status !== 'PENDING' && ehInterno(t)) { vistos()[t.id] = 'a'; n++; }
+  if (n) persistir();
+  return n;
+}
 async function importarTx(ids, ignorar) {
   const mapa = Object.fromEntries((BANCO ? BANCO.transacoes : []).map(t => [t.id, t])); let n = 0;
   for (const id of ids) {
@@ -3060,9 +3104,11 @@ async function importarTx(ids, ignorar) {
     vistos()[id] = ignorar ? 'i' : 'm';
     if (ignorar) continue;
     const s = sugestao(t), sel = document.getElementById('bx-cat-' + id), q = parseIso(t.data), casalChk = document.getElementById('bx-casal-' + id);
-    if (sel && sel.value !== s.cat) aprenderRegra(t.desc || '', { categoria: sel.value });
-    state.entries.push({ id: state.nextId++, desc: t.desc || 'Sem descrição', categoria: sel ? sel.value : s.cat, tipo: s.tipo, fixo: s.fixo, payment: s.payment,
-      val: Math.round(Math.abs(t.valor) * 100) / 100, mes: q.m, ano: q.y, ...(/^\d{4}-\d{2}-\d{2}$/.test(t.data || '') ? { data: t.data } : {}), auto: !(sel && sel.value !== s.cat), banco: t.id, cartao: !!t.cartao, casal: !!(casalChk && casalChk.checked), ...(t.parc ? { parc: { atual: t.parc[0], total: t.parc[1] } } : {}) });
+    const cat = sel ? sel.value : s.cat, reemb = s.tipo === 'entrada' && ehCatReembolso(cat), v = Math.round(Math.abs(t.valor) * 100) / 100;
+    // Reembolso de pessoa não vira regra: o próximo Pix da mesma pessoa pode ser de outra coisa.
+    if (sel && sel.value !== s.cat && !reemb) aprenderRegra(t.desc || '', { categoria: sel.value });
+    state.entries.push({ id: state.nextId++, desc: t.desc || 'Sem descrição', categoria: cat, tipo: reemb ? 'saida' : s.tipo, fixo: reemb ? 'variavel' : s.fixo, payment: s.payment, ...(reemb ? { reembolso: true } : {}),
+      val: reemb ? -v : v, mes: q.m, ano: q.y, ...(/^\d{4}-\d{2}-\d{2}$/.test(t.data || '') ? { data: t.data } : {}), auto: !(sel && sel.value !== s.cat), banco: t.id, cartao: !!t.cartao, casal: !!(casalChk ? casalChk.checked : s.casal) || cat === 'Reembolso do casal', ...(t.parc ? { parc: { atual: t.parc[0], total: t.parc[1] } } : {}) });
     const ult = state.entries[state.entries.length - 1], dd = s.ded !== undefined ? s.ded : dedSugerida(ult); if (dd) ult.ded = dd;
     n++;
   }
@@ -3114,8 +3160,8 @@ function renderBancos() {
     const s = sugestao(t), visto = vistos()[t.id], interno = ehInterno(t);
     return `<div class="home-row bx-row"><input type="checkbox" class="bx-sel" value="${esc(t.id)}" data-interno="${interno ? 1 : 0}" ${visto ? 'disabled' : interno ? '' : 'checked'} aria-label="Selecionar" />
       <span class="when">${dataCurta(t.data)}</span>
-      <span class="bx-desc" style="flex:1">${esc(t.desc)}<span class="meta">${esc(t.banco)}${t.cartao ? ' · cartão' : ''}${t.parc ? ` · parcela ${t.parc[0]}/${t.parc[1]}` : ''}${interno ? ' · parece pagamento de fatura ou transferência sua' : ''}${visto ? (visto === 'm' ? ' · importado' : ' · ignorado') : ''}</span></span>
-      ${visto ? '' : `<span class="bx-cat-wrap"><select id="bx-cat-${esc(t.id)}" class="bx-cat" aria-label="Categoria">${cats.map(c => `<option ${c === s.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><label class="bx-casal" title="Foi no cartão compartilhado com o casal"><input type="checkbox" id="bx-casal-${esc(t.id)}" /> casal</label></span>`}
+      <span class="bx-desc" style="flex:1">${esc(t.desc)}<span class="meta">${esc(t.banco)}${t.cartao ? ' · cartão' : ''}${t.parc ? ` · parcela ${t.parc[0]}/${t.parc[1]}` : ''}${interno && !visto ? ' · parece pagamento de fatura ou transferência sua' : ''}${s.casal && !visto ? ` · reembolso ${daParceiro()} (abate a parte dele no casal)` : s.tipo === 'entrada' && ehCatReembolso(s.cat) && !visto ? ' · reembolso (abate o gasto da categoria)' : ''}${visto ? (visto === 'm' ? ' · importado' : visto === 'a' ? ' · transferência sua, ignorada sozinha' : ' · ignorado') : ''}</span></span>
+      ${visto ? '' : `<span class="bx-cat-wrap"><select id="bx-cat-${esc(t.id)}" class="bx-cat" aria-label="Categoria">${cats.map(c => `<option ${c === s.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><label class="bx-casal" title="Foi no cartão compartilhado com o casal"><input type="checkbox" id="bx-casal-${esc(t.id)}" ${s.casal ? 'checked' : ''} /> casal</label></span>`}
       <b class="money bx-val" style="color:${s.tipo === 'entrada' ? 'var(--success)' : 'inherit'}">${s.tipo === 'entrada' ? '+' : '−'}${fmtBRL(Math.abs(t.valor))}</b></div>`;
   }).join('');
   root.innerHTML = `<div class="home-grid">
@@ -3128,7 +3174,7 @@ function renderBancos() {
     ${blocoContas}${blocoCartoes}
     ${BANCO ? `<div class="home-card" style="grid-column:1/-1;"><div class="orc-topo"><div class="home-title" style="margin:0;">Movimentos ${bancoMostrar === 'novas' ? `para revisar (${pend.length})` : 'dos últimos 120 dias'}</div>
       <select class="pill-select" onchange="setBancoMostrar(this.value)" aria-label="Quais movimentos"><option value="novas" ${bancoMostrar === 'novas' ? 'selected' : ''}>Só os novos</option><option value="todas" ${bancoMostrar === 'todas' ? 'selected' : ''}>Todos</option></select></div>
-      <div class="home-snippet" style="margin:0.6rem 0;">Confira a categoria e importe para as Finanças. Pagamentos de fatura e transferências entre contas suas vêm desmarcados, para não contar o mesmo gasto duas vezes.</div>
+      <div class="home-snippet" style="margin:0.6rem 0;">Confira a categoria e importe para as Finanças. Pagamentos de fatura e Pix entre contas suas são ignorados sozinhos, para não contar o mesmo gasto duas vezes. Se alguém te devolveu parte de um gasto (ex.: metade do sorvete), escolha a categoria do gasto: o valor abate esse gasto em vez de virar renda.</div>
       ${pend.length ? `<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.6rem;"><button class="btn-primary" onclick="importarMarcadas(false)">Importar marcados</button><button class="btn-ghost" onclick="importarMarcadas(true)">Ignorar marcados</button><button class="btn-ghost" onclick="marcarTodas(true)">Marcar todos</button><button class="btn-ghost" onclick="marcarTodas(false)">Desmarcar</button></div>` : ''}
       ${linhas || '<div class="home-empty">Nada novo para revisar. Tudo em dia!</div>'}</div>` : ''}
   </div>`;
@@ -3379,6 +3425,7 @@ function htmlStravaBarra() {
 // ═══════════════════════════════════════════════
 // CONFIGURAÇÕES: REGRAS APRENDIDAS
 // ═══════════════════════════════════════════════
+async function setParceiro(v) { state.parceiro = String(v).split(/[\n;]+/).map(x => x.trim()).filter(Boolean); await persistir(); renderConfig(); }
 async function setMeusNomes(v) { state.meusNomes = String(v).split(/[\n;]+/).map(x => x.trim()).filter(Boolean); await persistir(); renderConfig(); }
 async function regraDel(k) { delete state.regras[k]; await persistir(); renderConfig(); }
 async function regrasLimpar() { if (!(await confirmar('Esquecer todas as regras aprendidas? Os lançamentos já feitos não mudam.', { ok: 'Esquecer', danger: true }))) return; state.regras = {}; await persistir(); renderConfig(); }
@@ -3424,6 +3471,8 @@ function renderConfig() {
   const nSemData = semDataBanco().length;
   el.innerHTML = (nSemData ? `<div class="data-card"><h3>Datas dos lançamentos do banco</h3><p>${nSemData} ${nSemData === 1 ? 'lançamento importado do banco está' : 'lançamentos importados do banco estão'} sem o dia da transação. O painel busca de novo no banco, mostra o resumo e só grava se você confirmar.</p><button class="btn-ghost" onclick="preencherDatasBanco()" ${datasOcupado ? 'disabled' : ''}>${datasOcupado ? 'Buscando…' : 'Buscar datas no banco'}</button></div>` : '') + `<div class="data-card"><h3>Transferências entre suas contas</h3><p>Pix ou TED com estes nomes são tratados como movimentação entre contas suas: vêm desmarcados no Bancos e não entram na fatura. Um nome por linha.</p>
     <textarea class="search-input" style="width:100%;min-height:4rem;" onchange="setMeusNomes(this.value)">${esc((state.meusNomes || ['Julia Christine de Lima Mota']).join('\n'))}</textarea></div>
+    <div class="data-card"><h3>Quem divide os gastos do casal com você</h3><p>Pix recebido destes nomes vira “Reembolso do casal”: abate a parte dele nos gastos marcados como casal, e o Resumo mostra quanto ele já mandou e quanto falta. Um nome por linha, como aparece no Pix.</p>
+    <textarea class="search-input" style="width:100%;min-height:3rem;" onchange="setParceiro(this.value)">${esc(nomesParceiro().join('\n'))}</textarea></div>
     <div class="data-card"><h3>O que o painel aprendeu</h3><p>Quando você corrige a categoria de um lançamento (ou de um movimento do banco), o painel guarda a regra e usa nos próximos parecidos.</p>
     ${R.slice(0, 3).map(linhaRegra).join('') || '<div class="home-empty">Nenhuma regra ainda. Corrija uma categoria em Lançamentos e ela aparece aqui.</div>'}
     ${R.length > 3 ? `<details class="regras-mais" ${regrasAbertas ? 'open' : ''} ontoggle="regrasAbertas = this.open"><summary>Ver mais (${R.length - 3})</summary>${R.slice(3).map(linhaRegra).join('')}</details>` : ''}
@@ -3587,7 +3636,7 @@ function imprimirFolha() {
     const ids = [0, ...notes.map(n => n.id), ...notes.flatMap(n => (n.items || []).map(i => i.id)), ...events.map(e => e.id)];
     state = { ...novoEstado(), entries: salvo.entries, notes, events, ciclo: (salvo.ciclo && typeof salvo.ciclo === 'object') ? salvo.ciclo : {}, caixa: { ...caixaPadrao(), ...(salvo.caixa || {}) },
       orc: (salvo.orc && salvo.orc.limites) ? salvo.orc : { limites: {} }, metas: Array.isArray(salvo.metas) ? salvo.metas : [], pomo: (salvo.pomo && typeof salvo.pomo === 'object') ? salvo.pomo : {}, bancoVistos: (salvo.bancoVistos && typeof salvo.bancoVistos === 'object') ? salvo.bancoVistos : {},
-      regras: obj(salvo.regras), ...(Array.isArray(salvo.meusNomes) ? { meusNomes: salvo.meusNomes } : {}), salario: { ...salarioPadrao(), ...obj(salvo.salario) }, beneficios: obj(salvo.beneficios), assin: { ignorar: {}, ...obj(salvo.assin) }, treino: { academia: {}, ...obj(salvo.treino) },
+      regras: obj(salvo.regras), ...(Array.isArray(salvo.meusNomes) ? { meusNomes: salvo.meusNomes } : {}), ...(Array.isArray(salvo.parceiro) ? { parceiro: salvo.parceiro } : {}), salario: { ...salarioPadrao(), ...obj(salvo.salario) }, beneficios: obj(salvo.beneficios), assin: { ignorar: {}, ...obj(salvo.assin) }, treino: { academia: {}, ...obj(salvo.treino) },
       nextId: salvo.nextId || (Math.max(0, ...salvo.entries.map(e => e.id)) + 1),
       seq: Math.max(salvo.seq || 1, Math.max(...ids) + 1) };
   }

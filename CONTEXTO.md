@@ -41,7 +41,9 @@ Visão Geral (resumo inteligente, agenda, tarefas, pomodoro) · Finanças: Resum
 
 ## Decisões já tomadas
 - VR/VA não é controlado no painel (só o desconto de 10% entra no cálculo do salário líquido).
-- Transferências entre contas próprias e pagamento de fatura não são lançados (vêm desmarcados).
+- Transferências entre contas próprias e pagamento de fatura não são lançados: o painel marca como ignorados sozinho (`bancoVistos[id] = 'a'`).
+- Reembolso (alguém devolve parte de um gasto) não é renda: vira lançamento `tipo: 'saida'` com `val` negativo e `reembolso: true`, na categoria do gasto (ex.: Alimentação › Doces). Pix recebido de quem divide o casal (Configurações, padrão Henrique Domingues) vira categoria "Reembolso do casal" com `casal: true`; o Resumo e a planilha mostram parte dele (metade dos gastos casal), quanto mandou e quanto falta.
+- Cartão sem data de fechamento no Pluggy (Santander): fechamento = vencimento − 4 dias; crédito de "parcelar saldo da fatura" fica fora da soma.
 - Categorias: Moradia = contas da casa (CDHU, condomínio, luz, água, gás); Casa = compras para dentro de casa; também Pets, Roupas e acessórios, Beleza e cuidados, Presentes.
 - Portfólio: cargos em português; dados fictícios na prévia da Central ADM/Financeiro (4 empresas, Bling + Mercado Pago); certificados e CV completos ficam no LinkedIn, não no site.
 
