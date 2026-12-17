@@ -2696,9 +2696,10 @@ function renderPomodoro() {
   pomoDraw();
 }
 
-function setHeader(label, titulo) {
+function setHeader(label, titulo, sub) {
   document.getElementById('page-label').textContent = label;
   document.querySelector('.page-title').innerHTML = titulo;
+  document.getElementById('header-sub').textContent = sub || ''; // cada aba põe o próprio resumo; sem isso ficava o das finanças
 }
 
 function renderTudo() {
@@ -2710,11 +2711,11 @@ function renderTudo() {
   vb.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === vida));
   if (aba === 'anotacoes') { setHeader('Anotações', 'Minhas <em>Notas</em>'); renderNotas(); return; }
   if (aba === 'calendario') { setHeader('Agenda', 'Meu <em>Calendário</em>'); renderCalendario(); return; }
-  if (aba === 'dados') { setHeader('Configurações', 'Dados e <em>ajustes</em>'); renderConfig(); return; }
-  if (aba === 'marmitas') { setHeader('Alimentação', 'Minhas <em>Marmitas</em>'); renderMarmitas(); return; }
-  if (aba === 'treinos') { setHeader('Hábitos', 'Meus <em>Treinos</em>'); renderAcademia(); renderCorridas(); renderHab(); return; }
-  if (aba === 'guarda-roupa') { setHeader('Armário', 'Meu <em>Guarda-roupa</em>'); return; }
-  if (aba === 'curriculos') { setHeader('Carreira', 'Meu <em>Currículo</em>'); return; }
+  if (aba === 'dados') { setHeader('Configurações', 'Dados e <em>ajustes</em>', 'Regras, nomes e backup'); renderConfig(); return; }
+  if (aba === 'marmitas') { setHeader('Alimentação', 'Minhas <em>Marmitas</em>', 'Cardápio da semana e lista de compras'); renderMarmitas(); return; }
+  if (aba === 'treinos') { setHeader('Hábitos', 'Meus <em>Treinos</em>', 'Academia, corridas e hábitos do dia'); renderAcademia(); renderCorridas(); renderHab(); return; }
+  if (aba === 'guarda-roupa') { setHeader('Armário', 'Meu <em>Guarda-roupa</em>', 'Peças e looks'); return; }
+  if (aba === 'curriculos') { setHeader('Carreira', 'Meu <em>Currículo</em>', 'Versões do currículo'); return; }
   if (aba === 'visao-geral') { setHeader('Resumo', 'Minha <em>Visão Geral</em>'); renderInicio(); renderPomodoro(); return; }
   setHeader(`Gestão pessoal · ${ano}`, 'Minhas <em>Finanças</em>');
   if (aba === 'financas') renderVisaoGeral();

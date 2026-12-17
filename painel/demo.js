@@ -117,7 +117,7 @@ window.montarDemo = function () {
     'banco-dados': banco,
     'pluggy-itens': { itens: [{ id: 'demo-nu', banco: 'Nubank' }, { id: 'demo-itau', banco: 'Itaú' }] },
     'strava-corridas': { atualizado: new Date(Date.now() - 6 * 36e5).toISOString(), atleta: 'Ana Exemplo', conectado: true, corridas },
-    'hab-plano': { tarefas: ['Ler 20 páginas', 'Beber 2 L de água', 'Revisar agenda do dia seguinte'], treinos: ['Descanso', 'Corrida leve', 'Musculação: superiores', 'Corrida intervalada', 'Musculação: inferiores', 'Mobilidade', 'Longão'] }
+    'hab-plano': { tarefas: [{ id: 'd1', nome: 'Ler 20 páginas' }, { id: 'd2', nome: 'Beber 2 L de água' }, { id: 'd3', nome: 'Revisar agenda do dia seguinte' }], treinos: ['Descanso', 'Corrida leve', 'Musculação: superiores', 'Corrida intervalada', 'Musculação: inferiores', 'Mobilidade', 'Longão'] }
   };
   void mesTx;
   return docs;
