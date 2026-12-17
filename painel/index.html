@@ -1347,19 +1347,25 @@ function renderVisaoGeral() {
     type: 'bar',
     data: { labels: MESES, datasets: [
       { label: 'Renda', data: porMes(e => e.tipo === 'entrada'), backgroundColor: 'rgba(45,122,79,0.75)', borderRadius: 4 },
-      { label: 'Despesas', data: porMes(e => e.tipo === 'saida'), backgroundColor: 'rgba(176,48,96,0.75)', borderRadius: 4 }
+      { label: 'Despesas', data: porMes(e => e.tipo === 'saida' && paiDe(e.categoria) !== 'Investimentos'), backgroundColor: 'rgba(176,48,96,0.75)', borderRadius: 4 },
+      { label: 'Investido', data: porMes(e => e.tipo === 'saida' && paiDe(e.categoria) === 'Investimentos'), backgroundColor: 'rgba(29,78,216,0.7)', borderRadius: 4 }
     ] },
     options: { responsive: true, maintainAspectRatio: false, plugins: legenda('bottom'), scales: { x: { grid: { display: false } }, y: eixoK } }
   });
 
   const saidas = scope.filter(e => e.tipo === 'saida');
-  const cats = [...new Set(saidas.map(e => e.categoria))];
-  const valsCat = cats.map(c => soma(saidas.filter(e => e.categoria === c)));
+  // Subcategorias (ex.: Alimentação › Doces) somam na categoria principal.
+  const cats = [...new Set(saidas.map(e => paiDe(e.categoria)))];
+  const valsCat = cats.map(c => soma(saidas.filter(e => paiDe(e.categoria) === c)));
   const ordem = cats.map((c, i) => i).filter(i => valsCat[i] > 0).sort((a, b) => valsCat[b] - valsCat[a]);
   desenhar('chart-cat', {
     type: 'doughnut',
     data: { labels: ordem.map(i => cats[i]), datasets: [{ data: ordem.map(i => valsCat[i]), backgroundColor: ordem.map(i => catColor(cats[i])), borderWidth: 2, borderColor: '#fff' }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { font: { family: 'DM Sans', size: 11 }, boxWidth: 12 } }, tooltip: { callbacks: { label: ctx => `${ctx.label}: ${fmtBRL(ctx.parsed)}` } } } }
+    options: { responsive: true, maintainAspectRatio: false,
+      onClick: (ev, els) => { if (els.length) { const c = cats[ordem[els[0].index]]; setTimeout(() => verLancamentosCat(c, mf)); } },
+      onHover: (ev, els) => { ev.native.target.style.cursor = els.length ? 'pointer' : ''; },
+      plugins: { legend: { position: 'right', labels: { font: { family: 'DM Sans', size: 11 }, boxWidth: 12 }, onClick: (ev, item) => { const c = cats[ordem[item.index]]; setTimeout(() => verLancamentosCat(c, mf)); } },
+        tooltip: { callbacks: { label: ctx => `${ctx.label}: ${fmtBRL(ctx.parsed)}`, footer: () => 'Clique para ver os lançamentos' } } } }
   });
 
   let acc = 0;
@@ -1385,6 +1391,17 @@ function renderVisaoGeral() {
     ? 'Sem lançamentos neste período.'
     : `${fmtBRL(income)} de renda em ${label}. Gastos fixos: ${fmtBRL(fixas)} (${pf}% da renda). Gastos variáveis: ${fmtBRL(variaveis)} (${pv}% da renda). ` +
       (balance >= 0 ? `Saldo positivo de ${fmtBRL(balance)}.` : `Saldo negativo de ${fmtBRL(-balance)}.`);
+}
+
+// Abre Lançamentos já filtrado pela categoria (inclui as subcategorias) e pelo mesmo período.
+function verLancamentosCat(cat, mf) {
+  const cs = document.getElementById('filter-cat');
+  if (![...cs.options].some(o => o.value === cat)) cs.add(new Option(cat, cat));
+  cs.value = cat;
+  const ms = document.getElementById('filter-month');
+  if (ms && [...ms.options].some(o => o.value === String(mf))) ms.value = String(mf);
+  abrirAba('lancamentos');
+  window.scrollTo({ top: 0 });
 }
 
 // ═══════════════════════════════════════════════
