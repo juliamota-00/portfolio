@@ -14,7 +14,7 @@
 <script src="/painel/curriculo.js"></script>
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/painel/manifest.webmanifest">
-<meta name="theme-color" content="#1a1216">
+<meta name="theme-color" content="#9c3d5b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -23,15 +23,15 @@
 <link rel="icon" type="image/png" href="/painel/icon-192.png">
 <style>
 :root {
-  --bg: #fff5f8;
+  --bg: #fcf9f9;
   --surface: #ffffff;
-  --card: #fff0f5;
-  --border: #f5c0d0;
-  --gold: #d4547a;
-  --gold-light: #e8829e;
-  --text: #2d1a22;
-  --muted: #8a4a6a;
-  --nav: #1a1216;
+  --card: #f6eef0;
+  --border: #ecdde2;
+  --gold: #9c3d5b;
+  --gold-light: #e3b3c1;
+  --text: #2e2629;
+  --muted: #6e5d63;
+  --nav: #2e2629;
   --success: #2d7a4f;
   --success-bg: #edf7f1;
   --danger: #b03060;
@@ -54,12 +54,12 @@ body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-s
 nav { display: flex; justify-content: space-between; align-items: center; padding: 1rem 3rem; background: var(--nav); border-bottom: 1px solid var(--border); gap: 1rem; }
 .nav-logo { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--gold-light); letter-spacing: 0.05em; text-decoration: none; }
 .nav-right { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; justify-content: flex-end; }
-.nav-back { color: #c9a3b5; text-decoration: none; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.nav-back { color: #b9a9ae; text-decoration: none; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .nav-back:hover { color: var(--gold-light); }
-.save-status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; color: #c9a3b5; letter-spacing: 0.04em; }
+.save-status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; color: #b9a9ae; letter-spacing: 0.04em; }
 .save-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
 .save-status.erro .save-dot { background: #f87171; }
-.year-select { background: transparent; color: #fff; border: 1px solid rgba(245,192,208,0.4); border-radius: 99px; padding: 0.25rem 0.8rem; font-family: inherit; font-size: 0.78rem; }
+.year-select { background: transparent; color: #fff; border: 1px solid rgba(227,179,193,0.4); border-radius: 99px; padding: 0.25rem 0.8rem; font-family: inherit; font-size: 0.78rem; }
 .year-select option { color: var(--text); }
 
 /* TABS */
@@ -83,7 +83,7 @@ nav { display: flex; justify-content: space-between; align-items: center; paddin
 .subnav .tab-btn { color: var(--muted); font-size: 0.7rem; padding: 0.6rem 1rem; }
 .subnav .tab-btn:hover:not(.active) { color: var(--text); }
 .subnav .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
-.postit .postit-body.rt { white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; max-height: 460px; resize: none; cursor: text; }
+.postit .postit-body.rt { white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; max-height: 320px; resize: none; cursor: text; }
 .rt:empty::before { content: attr(data-ph); color: var(--muted); opacity: 0.7; pointer-events: none; }
 .rt-bar { position: fixed; z-index: 900; display: flex; gap: 0.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0.25rem; box-shadow: 0 6px 18px -8px rgba(0,0,0,0.4); }
 .rt-bar button { min-width: 1.7rem; height: 1.7rem; border: 1px solid var(--border); border-radius: 4px; background: #fff; color: var(--text); font-family: inherit; font-size: 0.78rem; cursor: pointer; }
@@ -184,7 +184,7 @@ body.priv #caixa-root input[type=number], body.priv #caixa-root .home-snippet, b
 .chk-dia.hoje { outline: 2px solid var(--gold); outline-offset: 1px; }
 .bx-cat { border: 1px solid var(--border); border-radius: 4px; padding: 0.25rem 0.4rem; font-family: inherit; font-size: 0.78rem; background: var(--surface); color: inherit; max-width: 9rem; }
 .btn-primary:disabled, .btn-ghost:disabled { opacity: 0.55; cursor: wait; }
-.alert-banner { background: var(--danger-bg); border: 1px solid #f5b8c8; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.88rem; color: var(--danger); }
+.alert-banner { background: var(--danger-bg); border: 1px solid #e3b3c1; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.88rem; color: var(--danger); }
 .alert-banner.warning { background: var(--warning-bg); border-color: #f0c060; color: var(--warning); }
 .alert-banner.info { background: var(--info-bg); border-color: #b6d4f2; color: var(--info); }
 
@@ -207,7 +207,7 @@ body.priv #caixa-root input[type=number], body.priv #caixa-root .home-snippet, b
 
 /* FORM */
 .add-form { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; }
-.add-form.editing { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,84,122,0.12); }
+.add-form.editing { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(156,61,91,0.12); }
 .form-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 1.2rem; }
 .form-row { display: grid; gap: 0.75rem; margin-bottom: 0.75rem; }
 .form-row-4 { grid-template-columns: 2fr 1fr 1fr 1fr; }
@@ -222,7 +222,7 @@ body.priv #caixa-root input[type=number], body.priv #caixa-root .home-snippet, b
 .btn-primary:hover { background: var(--gold-light); }
 .btn-ghost { background: none; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0.7rem 1.2rem; font-family: inherit; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
 .btn-ghost:hover { color: var(--gold); border-color: var(--gold); }
-.btn-danger { background: none; color: var(--danger); border: 1px solid #f5b8c8; border-radius: 4px; padding: 0.7rem 1.2rem; font-family: inherit; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+.btn-danger { background: none; color: var(--danger); border: 1px solid #e3b3c1; border-radius: 4px; padding: 0.7rem 1.2rem; font-family: inherit; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
 .btn-danger:hover { background: var(--danger-bg); }
 .form-status { font-size: 0.82rem; color: var(--muted); font-style: italic; min-height: 1.2rem; margin-top: 0.75rem; }
 
@@ -301,7 +301,7 @@ body.priv #caixa-root input[type=number], body.priv #caixa-root .home-snippet, b
 .budget-item-cat { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
 .budget-pct { font-size: 0.85rem; font-weight: 500; white-space: nowrap; }
 .budget-amounts { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; }
-.over-budget { border-color: #f5b8c8; background: var(--danger-bg); }
+.over-budget { border-color: #e3b3c1; background: var(--danger-bg); }
 .over-budget .budget-pct { color: var(--danger); }
 .near-budget { border-color: #f0c060; background: var(--warning-bg); }
 .near-budget .budget-pct { color: var(--warning); }
@@ -315,15 +315,47 @@ body.priv #caixa-root input[type=number], body.priv #caixa-root .home-snippet, b
 .data-card p { font-size: 0.86rem; color: var(--muted); margin-bottom: 1rem; }
 
 /* ANOTAÇÕES */
-.notes-toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-bottom: 1.75rem; }
-.board-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 0.45rem 1.1rem; font-family: inherit; font-size: 0.8rem; letter-spacing: 0.06em; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; }
-.board-btn.active { background: var(--gold); border-color: var(--gold); color: #fff; }
-.board-btn .count { background: var(--card); color: var(--gold); border-radius: 99px; padding: 0 0.45rem; font-size: 0.68rem; font-weight: 500; min-width: 1.3rem; text-align: center; }
-.board-btn.active .count { background: rgba(255,255,255,0.85); }
+/* ANOTAÇÕES · barra: pastas em cima, tipos e filtros embaixo */
+.notes-toolbar { display: flex; gap: 0.8rem 1rem; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; border-bottom: 1px solid var(--border); margin-bottom: 0.9rem; }
+.notes-pastas { display: flex; gap: 0.2rem; overflow-x: auto; scrollbar-width: none; }
+.notes-pastas::-webkit-scrollbar { display: none; }
+.board-btn { background: none; border: none; border-bottom: 2px solid transparent; padding: 0.55rem 0.8rem; font-family: inherit; font-size: 0.92rem; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+.board-btn:hover:not(.active) { color: var(--text); }
+.board-btn.active { color: var(--text); font-weight: 500; border-bottom-color: var(--gold); }
+.board-btn .count { color: var(--muted); font-size: 0.75rem; font-weight: 400; }
+.notes-acoes { display: flex; gap: 0.5rem; align-items: center; padding-bottom: 0.5rem; }
+.notes-acoes .search-input { width: 200px; padding: 0.55rem 1rem; }
+.notes-sub { display: flex; gap: 0.6rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 3px; gap: 2px; }
+.seg button { background: none; border: none; border-radius: 99px; padding: 0.3rem 0.85rem; font-family: inherit; font-size: 0.8rem; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.seg button.active { background: var(--card); color: var(--text); font-weight: 500; }
+.seg button .q { opacity: 0.65; margin-left: 0.2rem; font-size: 0.72rem; }
+.pop-wrap { position: relative; }
+.pop-wrap > summary { list-style: none; cursor: pointer; }
+.pop-wrap > summary::-webkit-details-marker { display: none; }
+.pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem; min-width: 210px; width: max-content; max-width: min(320px, 90vw); box-shadow: 0 10px 24px -12px rgba(80,20,45,0.45); display: flex; flex-direction: column; gap: 0.15rem; }
+.pop button.op, .pop label { display: flex; align-items: center; gap: 0.5rem; width: 100%; text-align: left; background: none; border: none; border-radius: 5px; padding: 0.45rem 0.6rem; font-family: inherit; font-size: 0.86rem; color: var(--text); cursor: pointer; }
+.pop button.op:hover, .pop label:hover { background: var(--card); }
+.pop button.op small { color: var(--muted); font-size: 0.72rem; margin-left: auto; padding-left: 1rem; white-space: nowrap; }
+.pop button.op.del { color: var(--danger); }
+.pop .pop-sep { border-top: 1px solid var(--border); margin: 0.3rem 0; }
+.pop .pop-lbl { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 0.3rem 0.6rem 0.1rem; }
+.pop select { margin: 0 0.6rem 0.3rem; padding: 0.35rem; border: 1px solid var(--border); border-radius: 5px; font-family: inherit; background: #fff; color: var(--text); }
+.pop label input { accent-color: var(--gold); }
+.filtros-sum { font-size: 0.8rem; color: var(--muted); border: 1px solid var(--border); border-radius: 99px; padding: 0.35rem 0.9rem; background: var(--surface); }
+.filtros-sum.on { color: var(--gold); border-color: var(--gold); }
+.notes-sec { margin-bottom: 2.2rem; }
+.notes-sec-title { font-family: 'Playfair Display', serif; font-weight: 400; font-size: 1.1rem; color: var(--text); margin-bottom: 0.9rem; display: flex; align-items: baseline; gap: 0.5rem; }
+.notes-sec-title small { font-family: 'DM Sans', sans-serif; font-size: 0.75rem; color: var(--muted); }
+.notes-sec-title button { margin-left: auto; font-size: 0.78rem; }
+.notes-grid .postit .postit-body.rt { min-height: 3.5rem; }
+.nota-menu > summary { color: rgba(110,93,99,0.6); font-size: 1.1rem; line-height: 1; padding: 2px 5px; border-radius: 4px; }
+.nota-menu > summary:hover { background: rgba(255,255,255,0.6); color: var(--text); }
+.nota-menu .swatches { padding: 0.2rem 0.6rem 0.35rem; }
 .toggle-chip { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--muted); cursor: pointer; }
 .toggle-chip input { accent-color: var(--gold); }
 .folhas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.4rem; align-items: start; }
-.folha-card { background: #fff; border: 1px solid var(--border); border-radius: 4px; aspect-ratio: 210 / 260; padding: 1rem 1rem 0.8rem; cursor: pointer; overflow: hidden; position: relative; box-shadow: 0 1px 2px rgba(120,40,70,0.06), 0 12px 24px -16px rgba(120,40,70,0.4); transition: transform .15s; text-align: left; font: inherit; color: inherit; display: flex; flex-direction: column; }
+.folha-card { background: #fff; border: 1px solid var(--border); border-radius: 4px; aspect-ratio: 210 / 260; padding: 1rem 1rem 0.8rem; cursor: pointer; overflow: hidden; position: relative; box-shadow: 0 1px 2px rgba(46,38,41,0.06), 0 12px 24px -16px rgba(46,38,41,0.4); transition: transform .15s; text-align: left; font: inherit; color: inherit; display: flex; flex-direction: column; }
 .folha-card:hover { transform: translateY(-3px); }
 .folha-card h4 { margin: 0 0 0.4rem; font-family: 'Playfair Display', Georgia, serif; font-weight: 400; font-size: 1.05rem; line-height: 1.25; }
 .folha-card .prev { font-size: 0.7rem; line-height: 1.45; color: var(--muted); overflow: hidden; flex: 1; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
@@ -331,20 +363,20 @@ body.priv #caixa-root input[type=number], body.priv #caixa-root .home-snippet, b
 .folha-modelos { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-size: 0.85rem; color: var(--muted); }
 #folha-ov { position: fixed; inset: 0; z-index: 10000; background: #f4ecef; overflow: auto; display: none; }
 #folha-ov.show { display: block; }
-.folha-bar { position: sticky; top: 0; z-index: 2; background: #1a1216; color: #f6e6ed; display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; padding: 0.55rem 0.8rem; }
-.folha-bar button, .folha-bar select { background: transparent; border: 1px solid #4a3540; color: #f6e6ed; border-radius: 6px; padding: 0.35rem 0.6rem; font: 500 0.8rem 'DM Sans', sans-serif; cursor: pointer; min-width: 2rem; }
-.folha-bar button:hover { border-color: #f3b6c8; }
-.folha-bar .mk { width: 1.6rem; min-width: 1.6rem; height: 1.6rem; padding: 0; border: 2px solid #1a1216; outline: 1px solid #4a3540; }
-.folha-bar .sep { width: 1px; height: 1.4rem; background: #4a3540; margin: 0 0.2rem; }
+.folha-bar { position: sticky; top: 0; z-index: 2; background: #2e2629; color: #eadfe2; display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; padding: 0.55rem 0.8rem; }
+.folha-bar button, .folha-bar select { background: transparent; border: 1px solid #3d3236; color: #eadfe2; border-radius: 6px; padding: 0.35rem 0.6rem; font: 500 0.8rem 'DM Sans', sans-serif; cursor: pointer; min-width: 2rem; }
+.folha-bar button:hover { border-color: #e3b3c1; }
+.folha-bar .mk { width: 1.6rem; min-width: 1.6rem; height: 1.6rem; padding: 0; border: 2px solid #2e2629; outline: 1px solid #3d3236; }
+.folha-bar .sep { width: 1px; height: 1.4rem; background: #3d3236; margin: 0 0.2rem; }
 .folha-bar .dir { margin-left: auto; display: flex; gap: 0.35rem; flex-wrap: wrap; }
-.folha-bar .pri { background: #f3b6c8; color: #1a1216; border-color: #f3b6c8; font-weight: 600; }
+.folha-bar .pri { background: #e3b3c1; color: #2e2629; border-color: #e3b3c1; font-weight: 600; }
 .folha-papel { background: #fff; width: min(210mm, calc(100vw - 1.5rem)); min-height: 297mm; margin: 1.2rem auto 3rem; padding: 18mm 18mm 20mm; box-shadow: 0 2px 4px rgba(0,0,0,.06), 0 18px 40px -20px rgba(80,20,40,.45); color: #2d1a22; font-family: 'DM Sans', system-ui, sans-serif; font-size: 11pt; line-height: 1.5; }
-.folha-papel .ft { width: 100%; border: 0; border-bottom: 1px solid #f0c3d2; font: 400 22pt 'Playfair Display', Georgia, serif; color: #1a1216; padding: 0 0 6px; margin-bottom: 12px; outline: none; background: transparent; }
+.folha-papel .ft { width: 100%; border: 0; border-bottom: 1px solid #e3b3c1; font: 400 22pt 'Playfair Display', Georgia, serif; color: #2e2629; padding: 0 0 6px; margin-bottom: 12px; outline: none; background: transparent; }
 .folha-corpo { outline: none; min-height: 200mm; }
-.folha-corpo h2 { font: 400 17pt 'Playfair Display', Georgia, serif; margin: 14px 0 6px; color: #1a1216; }
-.folha-corpo h3 { font-size: 12pt; color: #b02a62; margin: 14px 0 4px; }
+.folha-corpo h2 { font: 400 17pt 'Playfair Display', Georgia, serif; margin: 14px 0 6px; color: #2e2629; }
+.folha-corpo h3 { font-size: 12pt; color: #7c2d46; margin: 14px 0 4px; }
 .folha-corpo p { margin: 4px 0; } .folha-corpo ul, .folha-corpo ol { margin: 4px 0; padding-left: 22px; } .folha-corpo li { margin: 2px 0; }
-.folha-corpo table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 10pt; } .folha-corpo td, .folha-corpo th { border: 1px solid #f0c3d2; padding: 4px 7px; text-align: left; vertical-align: top; } .folha-corpo th { background: #fff0f5; color: #b02a62; }
+.folha-corpo table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 10pt; } .folha-corpo td, .folha-corpo th { border: 1px solid #e3b3c1; padding: 4px 7px; text-align: left; vertical-align: top; } .folha-corpo th { background: #fff0f5; color: #7c2d46; }
 .folha-corpo:empty:before { content: 'Escreva aqui. Use a barra de cima para títulos, listas e marca-texto.'; color: #b9a2ad; }
 @media (max-width: 600px) { .folha-papel { padding: 1.2rem 1rem 2rem; min-height: 0; margin-top: 0.6rem; } .folha-corpo { min-height: 60vh; } }
 @media print {
@@ -357,15 +389,14 @@ body.priv #caixa-root input[type=number], body.priv #caixa-root .home-snippet, b
   body.imprimindo .folha-corpo span { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   @page { size: A4; margin: 15mm; }
 }
-.notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.6rem 1.25rem; align-items: start; }
-.postit { --pc: #ffe4ec; background: var(--pc); border-radius: 3px 3px 16px 3px; padding: 1.1rem 1rem 0.75rem; position: relative; transform: rotate(var(--rot, 0deg)); transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 1px 2px rgba(120,40,70,0.08), 0 10px 20px -12px rgba(120,40,70,0.35); }
-.postit:hover, .postit:focus-within { transform: rotate(0deg) translateY(-2px); }
-.postit::before { content: ''; position: absolute; top: -9px; left: 50%; width: 58px; height: 18px; margin-left: -29px; background: rgba(255,255,255,0.6); border: 1px solid rgba(212,84,122,0.12); border-radius: 2px; transform: rotate(-3deg); }
-.postit.important { box-shadow: 0 0 0 2px var(--gold), 0 10px 22px -10px rgba(212,84,122,0.55); }
+.notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.25rem; align-items: start; }
+.postit { --pc: #ffe4ec; background: var(--pc); border-radius: 10px; padding: 1rem 1.1rem 0.9rem; position: relative; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 1px 2px rgba(46,38,41,0.08), 0 10px 20px -12px rgba(46,38,41,0.35); }
+.postit:hover, .postit:focus-within { transform: translateY(-2px); }
+.postit.important { box-shadow: 0 0 0 2px var(--gold), 0 10px 22px -10px rgba(156,61,91,0.55); }
 .postit-head { display: flex; align-items: flex-start; gap: 0.3rem; }
 .postit-title { flex: 1; min-width: 0; background: transparent; border: none; font-family: 'Playfair Display', serif; font-size: 1.08rem; color: var(--text); outline: none; padding: 0.1rem 0; }
-.postit-title::placeholder { color: rgba(154,90,122,0.6); }
-.postit-star { background: none; border: none; cursor: pointer; font-size: 1.15rem; line-height: 1; color: rgba(154,90,122,0.55); padding: 2px; }
+.postit-title::placeholder { color: rgba(110,93,99,0.6); }
+.postit-star { background: none; border: none; cursor: pointer; font-size: 1.15rem; line-height: 1; color: rgba(110,93,99,0.55); padding: 2px; }
 .postit-star.on { color: var(--gold); }
 .postit-tag { display: inline-block; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; background: var(--gold); border-radius: 99px; padding: 0.08rem 0.55rem; margin: 0.25rem 0 0.1rem; }
 .postit-progress { font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0.35rem 0 0.25rem; }
@@ -374,17 +405,17 @@ body.priv #caixa-root input[type=number], body.priv #caixa-root .home-snippet, b
 .todo-text { flex: 0 1 auto; margin-right: auto; min-width: 2rem; font-size: 0.9rem; color: var(--text); outline: none; padding: 0.1rem 0.25rem; border-radius: 3px; overflow-wrap: anywhere; cursor: text; line-height: 1.45; }
 .todo-text:focus { background: rgba(255,255,255,0.55); }
 .todo.done .todo-text { text-decoration: line-through; color: var(--muted); }
-.todo.hi .todo-text { background: linear-gradient(transparent 58%, rgba(212,84,122,0.28) 58%); font-weight: 500; }
+.todo.hi .todo-text { background: linear-gradient(transparent 58%, rgba(156,61,91,0.28) 58%); font-weight: 500; }
 .todo-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 0.8rem; font-weight: 500; padding: 2px 4px; border-radius: 3px; opacity: 0; }
 .todo:hover .todo-btn, .todo:focus-within .todo-btn, .todo-btn.on { opacity: 1; }
 .todo-btn.on { color: var(--gold); }
 .todo-btn:hover { background: rgba(255,255,255,0.6); color: var(--gold); }
 @media (hover: none) { .todo-btn { opacity: 0.55; } }
-.todo-add { width: 100%; background: rgba(255,255,255,0.45); border: 1px dashed rgba(212,84,122,0.35); border-radius: 4px; padding: 0.4rem 0.6rem; font-family: inherit; font-size: 0.84rem; color: var(--text); margin-top: 0.45rem; outline: none; }
+.todo-add { width: 100%; background: rgba(255,255,255,0.45); border: 1px dashed rgba(156,61,91,0.35); border-radius: 4px; padding: 0.4rem 0.6rem; font-family: inherit; font-size: 0.84rem; color: var(--text); margin-top: 0.45rem; outline: none; }
 .todo-add:focus { background: rgba(255,255,255,0.75); border-style: solid; }
 .postit-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 0.7rem; gap: 0.5rem; }
 .swatches { display: flex; gap: 6px; }
-.swatch { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(120,40,70,0.15); cursor: pointer; padding: 0; }
+.swatch { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(46,38,41,0.15); cursor: pointer; padding: 0; }
 .swatch.on { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--gold); }
 .notes-empty { grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: var(--muted); font-size: 0.92rem; background: var(--surface); border: 1px dashed var(--border); border-radius: 8px; }
 .notes-empty .form-actions { justify-content: center; margin-top: 1rem; }
@@ -400,7 +431,7 @@ body.priv #caixa-root input[type=number], body.priv #caixa-root .home-snippet, b
 .cal-day { min-height: 88px; border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem; background: var(--bg); cursor: pointer; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
 .cal-day:hover { border-color: var(--gold-light); }
 .cal-day.other { opacity: 0.45; }
-.cal-day.sel { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212,84,122,0.2); background: var(--surface); }
+.cal-day.sel { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(156,61,91,0.2); background: var(--surface); }
 .cal-num { font-size: 0.75rem; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .cal-day.today .cal-num { background: var(--gold); color: #fff; font-weight: 500; }
 .cal-chip { font-size: 0.64rem; border-radius: 3px; padding: 1px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
@@ -449,6 +480,11 @@ footer a { color: var(--gold); text-decoration: none; }
   .cal-chip, .cal-more { display: none; }
   .cal-dots { display: flex; }
   .notes-grid { grid-template-columns: 1fr; }
+  .notes-toolbar { flex-direction: column-reverse; align-items: stretch; }
+  .notes-acoes { width: 100%; }
+  .notes-acoes .search-input { flex: 1; width: auto !important; min-width: 0; }
+  .folhas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+  .notes-sub .seg { overflow-x: auto; max-width: 100%; }
 }
 @media (max-width: 480px) {
   .metric-value { font-size: 1.2rem; }
@@ -462,7 +498,7 @@ footer a { color: var(--gold); text-decoration: none; }
 .home-row > span.ev-dot { flex: 0 0 0.7rem !important; max-width: 0.7rem; }
 .btn-ghost, .btn-primary { border-radius: 999px; padding-left: 1rem; padding-right: 1rem; }
 .btn-icon { border-radius: 50%; }
-.postit-date { font-size: 0.62rem; color: var(--muted); letter-spacing: 0.06em; margin-top: 0.1rem; }
+.postit-date { font-size: 0.7rem; color: var(--muted); margin-top: 0.1rem; }
 /* ANOTAÇÕES · visão de páginas (estilo OneNote) */
 .pages-view { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 .pages-list { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem; position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
@@ -472,7 +508,7 @@ footer a { color: var(--gold); text-decoration: none; }
 .page-item-title { font-family: 'Playfair Display', serif; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .page-item-snip { font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .page-item-date { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.05em; }
-.page-editor .postit { transform: none; padding: 1.75rem 2.25rem 1.5rem; border-radius: 8px; min-height: 72vh; box-shadow: 0 1px 2px rgba(120,40,70,0.08), 0 10px 24px -14px rgba(120,40,70,0.35); }
+.page-editor .postit { transform: none; padding: 1.75rem 2.25rem 1.5rem; border-radius: 8px; min-height: 72vh; box-shadow: 0 1px 2px rgba(46,38,41,0.08), 0 10px 24px -14px rgba(46,38,41,0.35); }
 .page-editor .postit:hover, .page-editor .postit:focus-within { transform: none; }
 .page-editor .postit::before { display: none; }
 .page-editor .postit-title { font-size: 1.7rem; }
@@ -483,17 +519,76 @@ footer a { color: var(--gold); text-decoration: none; }
   .page-editor .postit { padding: 1.2rem 1.1rem; min-height: 50vh; }
   .page-editor .postit-title { font-size: 1.35rem; }
 }
+.mais-graficos { margin-bottom: 1.5rem; }
+.mais-graficos > summary { cursor: pointer; font-size: 0.85rem; color: var(--gold); padding: 0.3rem 0 0.9rem; }
+/* ═══ MENU LATERAL E BARRA DE DESTAQUE ═══ */
+:root { --side-w: 240px; --grad: linear-gradient(115deg, #7c2d46 0%, #9c3d5b 50%, #b5607b 100%); }
+.mob-menu, .side-bg { display: none; }
+body { padding-left: var(--side-w); }
+.topbar { position: fixed; top: 0; left: 0; bottom: 0; width: var(--side-w); z-index: 200; background: linear-gradient(180deg, #ffffff 0%, #fcf9f9 55%, #f6eef0 100%); border-right: 1px solid #ecdde2; display: flex; flex-direction: column; overflow-y: auto; }
+.topbar nav { display: contents; }
+.topbar .side-perfil { order: 0; display: flex; align-items: center; gap: 0.75rem; margin: 1.2rem 0.9rem 1rem; padding: 0.7rem; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(46,38,41,0.06), 0 8px 20px -14px rgba(124,45,70,0.45); text-decoration: none; }
+.side-foto { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; object-position: center 20%; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #e3b3c1; flex-shrink: 0; }
+.side-perfil b { display: block; font-family: 'Playfair Display', serif; font-weight: 400; font-size: 1.05rem; color: var(--text); letter-spacing: 0.01em; line-height: 1.2; }
+.side-perfil small { display: block; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-top: 0.15rem; }
+.topbar .tabs-nav { order: 1; display: flex; flex-direction: column; background: none; border: none; padding: 0 0.8rem; overflow: visible; gap: 2px; }
+.topbar .tab-btn, .topbar .grupo-btn { display: flex; align-items: center; gap: 0.7rem; text-align: left; text-transform: none; letter-spacing: 0.01em; font-size: 0.92rem; color: #3d3236; padding: 0.6rem 0.85rem; border: none; border-radius: 10px; white-space: normal; transition: background 0.15s, color 0.15s; }
+.ico { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+.topbar .tab-btn:hover:not(.active), .topbar .grupo-btn:hover:not(.active) { background: #f6eef0; color: var(--text); }
+.topbar .tab-btn.active { background: var(--grad); color: #fff; font-weight: 500; box-shadow: 0 6px 14px -8px rgba(124,45,70,0.8); }
+.topbar .tab-btn.active .ico { opacity: 1; }
+.topbar .grupo-btn.active { color: var(--gold); font-weight: 500; }
+.topbar .tabs-nav.subnav { order: 0; display: none; padding: 0.15rem 0 0.4rem 0.6rem; margin-left: 1.45rem; border-left: 2px solid #ecdde2; gap: 0; }
+.topbar .tabs-nav.subnav.show { display: flex; }
+.topbar .subnav .tab-btn { font-size: 0.85rem; padding: 0.35rem 0.7rem; color: var(--muted); border-radius: 8px; }
+.topbar .subnav .tab-btn.active { background: #f6eef0; color: #7c2d46; box-shadow: none; }
+.topbar .nav-right { order: 2; margin-top: auto; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0.1rem; padding: 0.9rem 0.8rem 1.2rem; border-top: 1px solid #ecdde2; }
+.topbar .nav-back { display: block; color: var(--muted); font-size: 0.84rem; letter-spacing: 0.01em; text-transform: none; text-align: left; padding: 0.4rem 0.85rem; border-radius: 8px; }
+.topbar .nav-back:hover { background: #f6eef0; color: var(--text); }
+.topbar .nav-gear { font-size: 0.84rem !important; line-height: inherit; }
+.topbar .nav-gear::after { content: ' Configurações'; }
+.topbar .save-status { color: var(--muted); padding: 0.3rem 0.85rem; }
+/* barra colorida no topo, com o título da aba */
+.page-header { position: sticky; top: 0; z-index: 120; display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem 1.2rem; max-width: none; margin: 0; padding: 1rem 3rem; background: var(--grad); border-bottom: none; color: #fff; box-shadow: 0 6px 20px -14px rgba(124,45,70,0.7); }
+.ph-txt { flex: 1; min-width: 0; }
+.page-label { display: none; }
+.page-title { font-size: 1.55rem; color: #fff; line-height: 1.15; }
+.page-title em { color: #f3dce3; }
+.page-header .page-sub { color: rgba(255,255,255,0.88); font-size: 0.84rem; margin-top: 0.15rem; }
+.ph-acoes { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.page-header .year-select { color: #fff; border-color: rgba(255,255,255,0.55); background: rgba(255,255,255,0.12); }
+.ph-btn { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.55); border-radius: 99px; padding: 0.32rem 0.9rem; font-family: inherit; font-size: 0.78rem; cursor: pointer; }
+.ph-btn:hover { background: rgba(255,255,255,0.28); }
+#vida-bar { flex-basis: 100%; }
+#vida-bar .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.5); padding-top: 0.3rem; padding-bottom: 0.3rem; font-size: 0.72rem; }
+#vida-bar .btn-ghost.active, #vida-bar .btn-ghost[aria-pressed="true"] { background: #fff; color: #7c2d46; border-color: #fff; }
+.main { padding-top: 1.6rem; }
+.pages-list { top: 7rem; }
+@media (max-width: 900px) {
+  body { padding-left: 0; }
+  .mob-menu { display: block; background: none; border: none; font-size: 1.4rem; line-height: 1; color: #fff; cursor: pointer; padding: 0.2rem 0.3rem; margin-left: -0.3rem; }
+  .topbar { width: 270px; transform: translateX(-100%); transition: transform 0.2s ease; }
+  body.menu-aberto .topbar { transform: none; box-shadow: 0 0 40px -10px rgba(60,10,35,0.35); }
+  body.menu-aberto .side-bg { display: block; position: fixed; inset: 0; background: rgba(40,10,25,0.35); z-index: 190; }
+  .page-header { padding: 0.75rem 1rem; gap: 0.5rem 0.8rem; }
+  .page-title { font-size: 1.25rem; }
+  .page-header .page-sub { font-size: 0.75rem; }
+  .page-header { align-items: flex-start; }
+  .ph-txt { flex: 1 1 0; }
+  .ph-acoes { flex-direction: column; align-items: flex-end; gap: 0.3rem; padding-top: 0.15rem; }
+  .ph-btn { padding: 0.25rem 0.65rem; font-size: 0.7rem; white-space: nowrap; }
+  .main { padding-top: 1rem; }
+}
 </style>
 </head>
 <body>
 
+<div class="side-bg" onclick="menuLateral(false)"></div>
 <header class="topbar">
 <nav>
-  <a href="/" class="nav-logo">J. Mota</a>
+  <a href="/" class="nav-logo side-perfil"><img src="/julia.jpg" alt="" class="side-foto" /><span><b>Júlia Mota</b><small>meu painel</small></span></a>
   <div class="nav-right">
     <span class="save-status" id="save-status"><span class="save-dot"></span><span id="save-label">Carregando…</span></span>
-    <select class="year-select" id="year-select" onchange="setAno(this.value)" aria-label="Ano"></select>
-    <button type="button" class="nav-back nav-btn" id="btn-priv-global" onclick="togglePriv()">Ocultar valores</button>
     <button type="button" class="nav-back nav-btn nav-gear" onclick="abrirAba('dados')" title="Configurações e dados" aria-label="Configurações e dados">⚙</button>
     <a href="/" class="nav-back">← Portfólio</a>
     <button type="button" class="nav-back nav-btn" onclick="sairDoPainel()">Sair</button>
@@ -501,31 +596,39 @@ footer a { color: var(--gold); text-decoration: none; }
 </nav>
 
 <div class="tabs-nav">
-  <button class="tab-btn active" data-tab="visao-geral">Visão Geral</button>
-  <button class="grupo-btn" data-grupo="financas">Minhas Finanças</button>
-  <button class="tab-btn" data-tab="anotacoes">Anotações</button>
-  <button class="tab-btn" data-tab="calendario">Calendário</button>
-  <button class="tab-btn" data-tab="marmitas">Marmitas</button>
-  <button class="tab-btn" data-tab="treinos">Treinos</button>
-  <button class="tab-btn" data-tab="guarda-roupa">Guarda-roupa</button>
-  <button class="tab-btn" data-tab="curriculos">Currículos</button>
-</div>
-<div class="tabs-nav subnav" id="subnav">
-  <button class="tab-btn" data-tab="financas">Resumo</button>
-  <button class="tab-btn" data-tab="caixa">Caixa e contas</button>
-  <button class="tab-btn" data-tab="lancamentos">Lançamentos</button>
-  <button class="tab-btn" data-tab="orcamento">Orçamento</button>
-  <button class="tab-btn" data-tab="assinaturas">Assinaturas</button>
-  <button class="tab-btn" data-tab="ir">Imposto de Renda</button>
-  <button class="tab-btn" data-tab="bancos">Bancos</button>
+  <button class="tab-btn active" data-tab="visao-geral"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Visão Geral</button>
+  <button class="grupo-btn" data-grupo="financas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/></svg><span>Minhas Finanças</span></button>
+  <div class="tabs-nav subnav" id="subnav">
+    <button class="tab-btn" data-tab="financas">Resumo</button>
+    <button class="tab-btn" data-tab="caixa">Caixa e contas</button>
+    <button class="tab-btn" data-tab="lancamentos">Lançamentos</button>
+    <button class="tab-btn" data-tab="orcamento">Orçamento</button>
+    <button class="tab-btn" data-tab="assinaturas">Assinaturas</button>
+    <button class="tab-btn" data-tab="ir">Imposto de Renda</button>
+    <button class="tab-btn" data-tab="bancos">Bancos</button>
+  </div>
+  <button class="tab-btn" data-tab="anotacoes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Anotações</button>
+  <button class="tab-btn" data-tab="calendario"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
+  <button class="tab-btn" data-tab="marmitas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7c0-1.5 1-2 1-3.5M14 7c0-1.5 1-2 1-3.5"/></svg>Marmitas</button>
+  <button class="tab-btn" data-tab="treinos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Treinos</button>
+  <button class="tab-btn" data-tab="guarda-roupa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a2 2 0 1 1 2 2l-2 1.5"/><path d="M12 8.5L3 15h18z"/></svg>Guarda-roupa</button>
+  <button class="tab-btn" data-tab="curriculos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>Currículos</button>
 </div>
 </header>
 
 <div class="page-header">
+  <button type="button" class="mob-menu" onclick="menuLateral()" aria-label="Abrir menu">☰</button>
+  <div class="ph-txt">
   <div class="page-label" id="page-label">Gestão pessoal</div>
   <h1 class="page-title">Controle <em>Financeiro</em></h1>
   <p class="page-sub" id="header-sub">Carregando dados…</p>
-  <div id="vida-bar" style="display:none;gap:0.5rem;margin-top:0.8rem;flex-wrap:wrap;"><button class="btn-ghost" data-v="tudo" onclick="setVida('tudo')">Tudo</button><button class="btn-ghost" data-v="pessoal" onclick="setVida('pessoal')">Pessoal</button><button class="btn-ghost" data-v="trabalho" onclick="setVida('trabalho')">Trabalho</button></div>
+  </div>
+  <div class="ph-acoes">
+  <span class="mob-aba" id="mob-aba" hidden></span>
+  <select class="year-select" id="year-select" onchange="setAno(this.value)" aria-label="Ano"></select>
+  <button type="button" class="ph-btn" id="btn-priv-global" onclick="togglePriv()">Ocultar valores</button>
+  </div>
+  <div id="vida-bar" style="display:none;gap:0.5rem;flex-wrap:wrap;"><button class="btn-ghost" data-v="tudo" onclick="setVida('tudo')">Tudo</button><button class="btn-ghost" data-v="pessoal" onclick="setVida('pessoal')">Pessoal</button><button class="btn-ghost" data-v="trabalho" onclick="setVida('trabalho')">Trabalho</button></div>
 </div>
 
 <div class="main">
@@ -580,9 +683,14 @@ footer a { color: var(--gold); text-decoration: none; }
     <div class="charts-grid">
       <div class="chart-card"><div class="chart-title">Renda vs despesas por mês</div><div class="chart-canvas-wrap"><canvas id="chart-monthly"></canvas></div></div>
       <div class="chart-card"><div class="chart-title">Despesas por categoria</div><div class="chart-canvas-wrap"><canvas id="chart-cat"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Saldo acumulado no ano</div><div class="chart-canvas-wrap"><canvas id="chart-balance"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Fixos vs variáveis</div><div class="chart-canvas-wrap"><canvas id="chart-fixvar"></canvas></div></div>
     </div>
+    <details class="mais-graficos">
+      <summary>Ver mais gráficos (saldo acumulado, fixos vs variáveis)</summary>
+      <div class="charts-grid">
+        <div class="chart-card"><div class="chart-title">Saldo acumulado no ano</div><div class="chart-canvas-wrap"><canvas id="chart-balance"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Fixos vs variáveis</div><div class="chart-canvas-wrap"><canvas id="chart-fixvar"></canvas></div></div>
+      </div>
+    </details>
     <div class="insights"><div class="insights-title">Resumo do período</div><div class="insight-text" id="vg-insight">—</div></div>
   </div>
 
@@ -684,21 +792,35 @@ footer a { color: var(--gold); text-decoration: none; }
   <!-- ANOTAÇÕES -->
   <div class="tab-content" id="tab-anotacoes">
     <div class="notes-toolbar">
-      <button class="filter-btn" data-kind="lista" onclick="setTipoNota('lista')">Tarefas</button>
-      <button class="filter-btn" data-kind="texto" onclick="setTipoNota('texto')">Anotações</button>
-      <button class="filter-btn" data-kind="folha" onclick="setTipoNota('folha')">Folhas</button>
-      <div class="filter-sep"></div>
-      <button class="board-btn" data-board="trabalho">Trabalho <span class="count">0</span></button>
-      <button class="board-btn" data-board="estudos">Estudos <span class="count">0</span></button>
-      <button class="board-btn" data-board="casa">Casa <span class="count">0</span></button>
-      <button class="board-btn" data-board="contatos">Contatos <span class="count">0</span></button>
-      <div class="filter-sep"></div>
-      <button class="btn-ghost" id="btn-concluidas" onclick="toggleConcluidas()" style="padding:0.45rem 0.9rem;font-size:0.72rem;"></button>
-      <label class="toggle-chip"><input type="checkbox" id="notes-important" onchange="renderNotas()" /> Só importantes</label>
-      <div class="ml-auto">
-        <input type="search" class="search-input" id="notes-search" placeholder="Buscar nas notas…" oninput="renderNotas()" />
-        <button class="btn-primary" id="btn-nova-nota" onclick="novaNota()">+ Nova nota</button>
+      <div class="notes-pastas" aria-label="Pastas">
+        <button class="board-btn" data-board="todas">Todas <span class="count">0</span></button>
+        <button class="board-btn" data-board="trabalho">Trabalho <span class="count">0</span></button>
+        <button class="board-btn" data-board="estudos">Estudos <span class="count">0</span></button>
+        <button class="board-btn" data-board="casa">Casa <span class="count">0</span></button>
+        <button class="board-btn" data-board="contatos">Contatos <span class="count">0</span></button>
       </div>
+      <div class="notes-acoes">
+        <input type="search" class="search-input" id="notes-search" placeholder="Buscar…" oninput="renderNotas()" />
+        <details class="pop-wrap" id="novo-menu">
+          <summary class="btn-primary" id="btn-nova-nota">+ Novo</summary>
+          <div class="pop" id="novo-pop"></div>
+        </details>
+      </div>
+    </div>
+    <div class="notes-sub">
+      <div class="seg" aria-label="Tipo">
+        <button data-kind="tudo" onclick="setTipoNota('tudo')">Tudo</button>
+        <button data-kind="lista" onclick="setTipoNota('lista')">Tarefas</button>
+        <button data-kind="texto" onclick="setTipoNota('texto')">Anotações</button>
+        <button data-kind="folha" onclick="setTipoNota('folha')">Folhas</button>
+      </div>
+      <details class="pop-wrap" id="filtros-menu">
+        <summary class="filtros-sum" id="filtros-sum">Filtros</summary>
+        <div class="pop">
+          <label><input type="checkbox" id="notes-important" onchange="renderNotas()" /> Só importantes</label>
+          <label><input type="checkbox" id="notes-concl" onchange="toggleConcluidas()" /> Ver listas já concluídas</label>
+        </div>
+      </details>
     </div>
     <div class="notes-grid" id="notes-grid"></div>
   </div>
@@ -1145,8 +1267,12 @@ const FIN_TABS = ['financas', 'caixa', 'lancamentos', 'orcamento', 'assinaturas'
 let abaAtual = 'visao-geral';
 let ultimaFin = 'financas';
 let homePriv = window.DEMO ? false : (() => { try { return localStorage.getItem('jm-priv') !== '0'; } catch (e) { return true; } })();
+function menuLateral(abrir) { document.body.classList.toggle('menu-aberto', abrir === undefined ? !document.body.classList.contains('menu-aberto') : abrir); }
 function abrirAba(tab) {
   const fin = FIN_TABS.includes(tab); if (fin) ultimaFin = tab;
+  menuLateral(false);
+  const lb = document.querySelector(`.tab-btn[data-tab="${tab}"]`), ma = document.getElementById('mob-aba');
+  if (ma) ma.textContent = tab === 'dados' ? 'Configurações' : lb ? (fin ? 'Finanças · ' : '') + lb.textContent : '';
   abaAtual = tab;
   document.querySelectorAll('.tab-content').forEach(t => t.classList.toggle('active', t.id === 'tab-' + tab));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -1196,12 +1322,14 @@ function montarSelects() {
 // GRÁFICOS
 // ═══════════════════════════════════════════════
 const charts = {};
+// Paleta suave que conversa com o site (rosé, grafite, tons terrosos).
 const catColors = {
-  'Moradia': '#d4547a', 'Financeiro': '#6b21a8', 'Fixos Digitais': '#0369a1', 'Lazer': '#16a34a',
-  'Projetos': '#ca8a04', 'Saúde': '#dc2626', 'Casa': '#7c3aed', 'Transporte': '#0891b2',
-  'Alimentação': '#65a30d', 'Renda': '#2d7a4f', 'Investimentos': '#1d4ed8', 'Geral': '#9ca3af'
+  'Moradia': '#9c3d5b', 'Alimentação': '#c98a6b', 'Transporte': '#5f7f8f', 'Saúde': '#b5607b',
+  'Estudos': '#b8975a', 'Lazer': '#7a9a7e', 'Fixos Digitais': '#6d6a8f', 'Pets': '#a8899a',
+  'Roupas e acessórios': '#d4a5b2', 'Presentes': '#e3b3c1', 'Beleza e cuidados': '#c27d92', 'Casa': '#8f7a6b',
+  'Projetos': '#d1b27a', 'Financeiro': '#5e5156', 'Renda': '#5f8a6e', 'Investimentos': '#4a6b8a', 'Geral': '#b9a9ae'
 };
-const catColor = c => catColors[c] || catColors[paiDe(c)] || '#b07090';
+const catColor = c => catColors[c] || catColors[paiDe(c)] || '#cbb7bd';
 const eixoK = { grid: { color: '#f5c0d055' }, ticks: { callback: v => 'R$ ' + (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + 'k' } };
 const legenda = pos => ({ legend: { position: pos, labels: { font: { family: 'DM Sans', size: 11 }, boxWidth: 12 } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label || ctx.label}: ${fmtBRL(ctx.parsed.y ?? ctx.parsed)}` } } });
 
@@ -1249,20 +1377,26 @@ function renderVisaoGeral() {
   desenhar('chart-monthly', {
     type: 'bar',
     data: { labels: MESES, datasets: [
-      { label: 'Renda', data: porMes(e => e.tipo === 'entrada'), backgroundColor: 'rgba(45,122,79,0.75)', borderRadius: 4 },
-      { label: 'Despesas', data: porMes(e => e.tipo === 'saida'), backgroundColor: 'rgba(176,48,96,0.75)', borderRadius: 4 }
+      { label: 'Renda', data: porMes(e => e.tipo === 'entrada'), backgroundColor: 'rgba(95,138,110,0.85)', borderRadius: 4 },
+      { label: 'Despesas', data: porMes(e => e.tipo === 'saida' && paiDe(e.categoria) !== 'Investimentos'), backgroundColor: 'rgba(156,61,91,0.75)', borderRadius: 4 },
+      { label: 'Investido', data: porMes(e => e.tipo === 'saida' && paiDe(e.categoria) === 'Investimentos'), backgroundColor: 'rgba(74,107,138,0.85)', borderRadius: 4 }
     ] },
     options: { responsive: true, maintainAspectRatio: false, plugins: legenda('bottom'), scales: { x: { grid: { display: false } }, y: eixoK } }
   });
 
   const saidas = scope.filter(e => e.tipo === 'saida');
-  const cats = [...new Set(saidas.map(e => e.categoria))];
-  const valsCat = cats.map(c => soma(saidas.filter(e => e.categoria === c)));
+  // Subcategorias (ex.: Alimentação › Doces) somam na categoria principal.
+  const cats = [...new Set(saidas.map(e => paiDe(e.categoria)))];
+  const valsCat = cats.map(c => soma(saidas.filter(e => paiDe(e.categoria) === c)));
   const ordem = cats.map((c, i) => i).filter(i => valsCat[i] > 0).sort((a, b) => valsCat[b] - valsCat[a]);
   desenhar('chart-cat', {
     type: 'doughnut',
     data: { labels: ordem.map(i => cats[i]), datasets: [{ data: ordem.map(i => valsCat[i]), backgroundColor: ordem.map(i => catColor(cats[i])), borderWidth: 2, borderColor: '#fff' }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { font: { family: 'DM Sans', size: 11 }, boxWidth: 12 } }, tooltip: { callbacks: { label: ctx => `${ctx.label}: ${fmtBRL(ctx.parsed)}` } } } }
+    options: { responsive: true, maintainAspectRatio: false,
+      onClick: (ev, els) => { if (els.length) { const c = cats[ordem[els[0].index]]; setTimeout(() => verLancamentosCat(c, mf)); } },
+      onHover: (ev, els) => { ev.native.target.style.cursor = els.length ? 'pointer' : ''; },
+      plugins: { legend: { position: 'right', labels: { font: { family: 'DM Sans', size: 11 }, boxWidth: 12 }, onClick: (ev, item) => { const c = cats[ordem[item.index]]; setTimeout(() => verLancamentosCat(c, mf)); } },
+        tooltip: { callbacks: { label: ctx => `${ctx.label}: ${fmtBRL(ctx.parsed)}`, footer: () => 'Clique para ver os lançamentos' } } } }
   });
 
   let acc = 0;
@@ -1270,7 +1404,7 @@ function renderVisaoGeral() {
   const acumulado = MESES.map((_, i) => (acc += entradas[i] - despesas[i]));
   desenhar('chart-balance', {
     type: 'line',
-    data: { labels: MESES, datasets: [{ label: 'Saldo acumulado', data: acumulado, borderColor: '#d4547a', backgroundColor: 'rgba(212,84,122,0.1)', fill: true, tension: 0.3, pointRadius: 3, pointBackgroundColor: '#d4547a' }] },
+    data: { labels: MESES, datasets: [{ label: 'Saldo acumulado', data: acumulado, borderColor: '#9c3d5b', backgroundColor: 'rgba(156,61,91,0.1)', fill: true, tension: 0.3, pointRadius: 3, pointBackgroundColor: '#9c3d5b' }] },
     options: { responsive: true, maintainAspectRatio: false, plugins: { ...legenda('bottom'), legend: { display: false } }, scales: { x: { grid: { display: false } }, y: eixoK } }
   });
 
@@ -1278,7 +1412,7 @@ function renderVisaoGeral() {
   const variaveis = soma(saidas.filter(e => e.fixo === 'variavel'));
   desenhar('chart-fixvar', {
     type: 'doughnut',
-    data: { labels: ['Fixos', 'Variáveis'], datasets: [{ data: [fixas, variaveis], backgroundColor: ['#ca8a04', '#d4547a'], borderWidth: 2, borderColor: '#fff' }] },
+    data: { labels: ['Fixos', 'Variáveis'], datasets: [{ data: [fixas, variaveis], backgroundColor: ['#ca8a04', '#9c3d5b'], borderWidth: 2, borderColor: '#fff' }] },
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'DM Sans', size: 12 } } }, tooltip: { callbacks: { label: ctx => `${ctx.label}: ${fmtBRL(ctx.parsed)}` } } } }
   });
 
@@ -1288,6 +1422,17 @@ function renderVisaoGeral() {
     ? 'Sem lançamentos neste período.'
     : `${fmtBRL(income)} de renda em ${label}. Gastos fixos: ${fmtBRL(fixas)} (${pf}% da renda). Gastos variáveis: ${fmtBRL(variaveis)} (${pv}% da renda). ` +
       (balance >= 0 ? `Saldo positivo de ${fmtBRL(balance)}.` : `Saldo negativo de ${fmtBRL(-balance)}.`);
+}
+
+// Abre Lançamentos já filtrado pela categoria (inclui as subcategorias) e pelo mesmo período.
+function verLancamentosCat(cat, mf) {
+  const cs = document.getElementById('filter-cat');
+  if (![...cs.options].some(o => o.value === cat)) cs.add(new Option(cat, cat));
+  cs.value = cat;
+  const ms = document.getElementById('filter-month');
+  if (ms && [...ms.options].some(o => o.value === String(mf))) ms.value = String(mf);
+  abrirAba('lancamentos');
+  window.scrollTo({ top: 0 });
 }
 
 // ═══════════════════════════════════════════════
@@ -1432,7 +1577,7 @@ function renderOrcamento() {
   desenhar('chart-orc-monthly', {
     type: 'bar',
     data: { labels: MESES, datasets: [
-      { label: 'Despesas', data: mensais, backgroundColor: mensais.map(v => v > media * 1.2 ? 'rgba(176,48,96,0.85)' : 'rgba(212,84,122,0.55)'), borderRadius: 4 },
+      { label: 'Despesas', data: mensais, backgroundColor: mensais.map(v => v > media * 1.2 ? 'rgba(156,61,91,0.85)' : 'rgba(156,61,91,0.55)'), borderRadius: 4 },
       { label: 'Média', data: Array(12).fill(media), type: 'line', borderColor: '#ca8a04', borderDash: [6, 3], pointRadius: 0, borderWidth: 2 }
     ] },
     options: { responsive: true, maintainAspectRatio: false, plugins: legenda('bottom'), scales: { x: { grid: { display: false } }, y: eixoK } }
@@ -1450,10 +1595,10 @@ const DICAS = {
   casa: 'Ex.: “Lista de compras”, “Coisas das gatas”.',
   contatos: 'Ex.: “Contabilidade”, “Prestadores”, “Família” (nome, telefone, e-mail).'
 };
-let boardAtual = 'trabalho';
+let boardAtual = 'todas'; // 'todas' mostra as quatro pastas juntas
 let cicloAberto = false;
 let notaSelId = null; // página aberta na visão de anotações
-let kindAtual = 'lista'; // 'lista' = post-it de tarefas · 'texto' = anotação livre (contatos etc.)
+let kindAtual = 'tudo'; // 'tudo' = os três tipos juntos · 'lista' = post-it de tarefas · 'texto' = anotação livre · 'folha' = página A4
 const uid = () => state.seq++;
 const nota = id => state.notes.find(n => n.id === id);
 let timerSalvar;
@@ -1461,15 +1606,44 @@ function salvarDepois() { clearTimeout(timerSalvar); timerSalvar = setTimeout(pe
 document.addEventListener('visibilitychange', () => { if (document.hidden && timerSalvar) { clearTimeout(timerSalvar); timerSalvar = null; persistir(); } });
 
 document.querySelectorAll('.board-btn').forEach(b => b.addEventListener('click', () => { boardAtual = b.dataset.board; renderNotas(); }));
+const naPasta = n => boardAtual === 'todas' || n.board === boardAtual;
+const tipoDe = n => n.kind || 'lista';
+const pastaPadrao = () => (boardAtual === 'todas' ? 'trabalho' : boardAtual);
+// Fecha os menus (Novo, Filtros, ⋯) ao clicar fora deles.
+document.addEventListener('click', ev => { document.querySelectorAll('details.pop-wrap[open]').forEach(d => { if (!d.contains(ev.target)) d.open = false; }); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') document.querySelectorAll('details.pop-wrap[open]').forEach(d => { d.open = false; }); });
+function montarMenuNovo() {
+  const pop = document.getElementById('novo-pop'); if (!pop) return;
+  const temModelo = id => state.notes.some(n => n.kind === 'folha' && n.modelo === id);
+  let modelos = []; try { modelos = MODELOS_FOLHA.filter(m => !temModelo(m.id)); } catch (e) { /* ainda carregando */ }
+  pop.innerHTML = `<div class="pop-lbl">Criar</div>
+    <button class="op" onclick="criarNota('lista')">☑ Lista de tarefas</button>
+    <button class="op" onclick="criarNota('texto')">✎ Anotação <small>texto livre, contatos</small></button>
+    <button class="op" onclick="criarNota('folha')">▤ Folha <small>página inteira</small></button>
+    ${modelos.map(m => `<button class="op" onclick="fecharPops();folhaDeModelo('${m.id}')">▤ ${esc(m.nome)} <small>modelo</small></button>`).join('')}
+    <div class="pop-sep"></div><div class="pop-lbl">Na pasta</div>
+    <select id="novo-pasta" aria-label="Pasta">${Object.entries(BOARDS).map(([k, v]) => `<option value="${k}" ${k === pastaPadrao() ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+}
+function fecharPops() { document.querySelectorAll('details.pop-wrap[open]').forEach(d => { d.open = false; }); }
+function criarNota(kind) {
+  const sel = document.getElementById('novo-pasta');
+  const board = sel ? sel.value : pastaPadrao();
+  fecharPops();
+  if (boardAtual !== 'todas') boardAtual = board;
+  if (kindAtual !== 'tudo') kindAtual = kind;
+  return kind === 'folha' ? novaFolha('', '', null, board) : novaNota('', kind, board);
+}
 
 function focarNota(id, sel) { const el = document.querySelector(`[data-note="${id}"] ${sel}`); if (el) el.focus(); }
 
-async function novaNota(titulo) {
-  if (kindAtual === 'folha') return novaFolha(titulo);
-  const usadas = state.notes.filter(n => n.board === boardAtual).length;
-  const n = { id: uid(), board: boardAtual, kind: kindAtual, body: '', title: titulo || '', color: NOTE_COLORS[usadas % NOTE_COLORS.length][0], important: false, items: [], created: Date.now() };
+async function novaNota(titulo, kind, board) {
+  kind = kind || (kindAtual === 'tudo' ? 'lista' : kindAtual);
+  board = board || pastaPadrao();
+  if (kind === 'folha') return novaFolha(titulo, '', null, board);
+  const usadas = state.notes.filter(n => n.board === board).length;
+  const n = { id: uid(), board, kind, body: '', title: titulo || '', color: NOTE_COLORS[usadas % NOTE_COLORS.length][0], important: false, items: [], created: Date.now() };
   state.notes.push(n);
-  if (kindAtual === 'texto') notaSelId = n.id;
+  if (kind === 'texto') notaSelId = n.id;
   document.getElementById('notes-important').checked = false;
   document.getElementById('notes-search').value = '';
   await persistir();
@@ -1502,25 +1676,43 @@ function itemVazio(nid, iid) { const it = item(nid, iid); if (it && !it.text.tri
 let notasMostrarFeitas = new Set();
 let mostrarConcluidas = false;
 const notaConcluida = n => n.kind !== 'texto' && n.items.length > 0 && n.items.every(i => i.done);
-function toggleConcluidas() { mostrarConcluidas = !mostrarConcluidas; renderNotas(); }
+function toggleConcluidas() { const c = document.getElementById('notes-concl'); mostrarConcluidas = c ? c.checked : !mostrarConcluidas; renderNotas(); }
 const dataNota = t => { const d = new Date(t); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`; };
 function toggleFeitasNota(id) { if (notasMostrarFeitas.has(id)) notasMostrarFeitas.delete(id); else notasMostrarFeitas.add(id); renderNotas(); }
+function menuNota(n) {
+  const virar = n.kind === 'texto' ? 'Virar lista de tarefas' : 'Virar anotação de texto';
+  return `<details class="pop-wrap nota-menu"><summary title="Mais opções" aria-label="Mais opções">⋯</summary><div class="pop">
+    <div class="pop-lbl">Cor</div>
+    <div class="swatches">${NOTE_COLORS.map(([k, c]) => `<button class="swatch ${k === n.color ? 'on' : ''}" style="background:${c}" onclick="corNota(${n.id}, '${k}')" title="Mudar cor" aria-label="Cor ${k}"></button>`).join('')}</div>
+    <div class="pop-lbl">Pasta</div>
+    <select onchange="moverNota(${n.id}, this.value)" aria-label="Pasta">${Object.entries(BOARDS).map(([k, v]) => `<option value="${k}" ${k === n.board ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <div class="pop-sep"></div>
+    <button class="op" onclick="converterNota(${n.id})">${virar}</button>
+    <button class="op del" onclick="apagarNota(${n.id})">Apagar</button>
+  </div></details>`;
+}
+async function moverNota(id, b) { const n = nota(id); if (!n) return; n.board = b; await persistir(); renderNotas(); }
+const linhaData = n => {
+  const partes = [];
+  if (boardAtual === 'todas') partes.push(BOARDS[n.board] || '');
+  if (n.created) partes.push(dataNota(n.created));
+  return partes.length ? `<div class="postit-date">${partes.join(' · ')}</div>` : '';
+};
 function htmlNota(n) {
   if (n.kind === 'texto') return htmlTexto(n);
   const cor = (NOTE_COLORS.find(c => c[0] === n.color) || NOTE_COLORS[0])[1];
-  const rot = [-1.2, 0.8, -0.5, 1.1, -0.9, 0.6][n.id % 6];
   const feitos = n.items.length - n.items.filter(i => !i.done).length;
   const tudoFeito = n.items.length > 0 && feitos === n.items.length;
   const destaque = n.important && !tudoFeito;
   const mostrar = notasMostrarFeitas.has(n.id);
   const itens = mostrar ? [...n.items.filter(i => !i.done), ...n.items.filter(i => i.done)] : n.items.filter(i => !i.done);
-  return `<div class="postit ${destaque ? 'important' : ''}" style="--pc:${cor};--rot:${rot}deg" data-note="${n.id}">
+  return `<div class="postit ${destaque ? 'important' : ''}" style="--pc:${cor}" data-note="${n.id}">
     <div class="postit-head">
       <input class="postit-title" value="${esc(n.title)}" placeholder="Título…" aria-label="Título da nota" oninput="setTitulo(${n.id}, this.value)" onkeydown="if(event.key==='Enter')focarNota(${n.id}, '.todo-add')" />
       <button class="postit-star ${n.important ? 'on' : ''}" onclick="toggleImportante(${n.id})" title="${n.important ? 'Tirar destaque' : 'Marcar como importante'}" aria-label="Importante">${n.important ? '★' : '☆'}</button>
+      ${menuNota(n)}
     </div>
-    ${n.created ? `<div class="postit-date">Criada em ${dataNota(n.created)}</div>` : ''}
-    ${destaque ? '<div class="postit-tag">Importante</div>' : ''}
+    ${linhaData(n)}
     ${n.items.length ? `<div class="postit-progress">${tudoFeito ? 'Concluída ✓' : `${feitos} de ${n.items.length} feitas`}${feitos ? ` · <button class="btn-icon" style="font-size:0.7rem;" onclick="toggleFeitasNota(${n.id})">${mostrar ? (tudoFeito ? 'recolher' : 'ocultar feitas') : (tudoFeito ? 'ver tarefas' : 'mostrar feitas')}</button>` : ''}</div>` : ''}
     <div>${itens.map(it => `<div class="todo ${it.done ? 'done' : ''} ${it.hi ? 'hi' : ''}">
       <input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleItem(${n.id}, ${it.id})" aria-label="Concluir tarefa" />
@@ -1530,17 +1722,14 @@ function htmlNota(n) {
       <button class="todo-btn" onclick="delItem(${n.id}, ${it.id})" title="Remover tarefa" aria-label="Remover">✕</button>
     </div>`).join('')}</div>
     <input class="todo-add" placeholder="+ nova tarefa (Enter)" aria-label="Nova tarefa" onkeydown="if(event.key==='Enter')addItem(${n.id}, this)" />
-    <div class="postit-foot">
-      <div class="swatches">${NOTE_COLORS.map(([k, c]) => `<button class="swatch ${k === n.color ? 'on' : ''}" style="background:${c}" onclick="corNota(${n.id}, '${k}')" title="Mudar cor" aria-label="Cor ${k}"></button>`).join('')}</div>
-      <span><button class="btn-icon" style="font-size:0.7rem;" onclick="converterNota(${n.id})" title="Transformar em anotação de texto" aria-label="Transformar em anotação">Virar anotação</button><button class="btn-icon del" onclick="apagarNota(${n.id})" title="Apagar nota" aria-label="Apagar nota">✕</button></span>
-    </div>
   </div>`;
 }
 
 function irCalendario(sd) { const q = parseIso(sd); calY = q.y; calM = q.m; calSel = sd; abrirAba('calendario'); }
 function abrirNota(id) {
   const n = nota(id); if (!n) return;
-  boardAtual = n.board; kindAtual = n.kind === 'texto' ? 'texto' : 'lista';
+  if (boardAtual !== 'todas') boardAtual = n.board;
+  kindAtual = n.kind === 'texto' ? 'texto' : 'lista';
   if (kindAtual === 'texto') notaSelId = id;
   document.getElementById('notes-search').value = ''; document.getElementById('notes-important').checked = false;
   abrirAba('anotacoes');
@@ -1551,24 +1740,20 @@ function ajustarCorpo() {}
 function ajustarCorpos() { document.querySelectorAll('.postit-body').forEach(ajustarCorpo); }
 function htmlTexto(n) {
   const cor = (NOTE_COLORS.find(c => c[0] === n.color) || NOTE_COLORS[0])[1];
-  const rot = [-1.2, 0.8, -0.5, 1.1, -0.9, 0.6][n.id % 6];
-  return `<div class="postit ${n.important ? 'important' : ''}" style="--pc:${cor};--rot:${rot}deg" data-note="${n.id}">
+  return `<div class="postit ${n.important ? 'important' : ''}" style="--pc:${cor}" data-note="${n.id}">
     <div class="postit-head">
       <input class="postit-title" value="${esc(n.title)}" placeholder="Título…" aria-label="Título da anotação" oninput="setTitulo(${n.id}, this.value)" onkeydown="if(event.key==='Enter')focarNota(${n.id}, '.postit-body')" />
       <button class="postit-star ${n.important ? 'on' : ''}" onclick="toggleImportante(${n.id})" title="${n.important ? 'Tirar destaque' : 'Destacar'}" aria-label="Importante">${n.important ? '★' : '☆'}</button>
+      ${menuNota(n)}
     </div>
-    ${n.important ? '<div class="postit-tag">Importante</div>' : ''}
+    ${linhaData(n)}
     <div class="postit-body rt" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da anotação" data-ph="Nome, telefone, e-mail, observações…" onpaste="colarTexto(event)" oninput="salvarCorpoRico(${n.id}, this)">${corpoHtml(n)}</div>
-    <div class="postit-foot">
-      <div class="swatches">${NOTE_COLORS.map(([k, c]) => `<button class="swatch ${k === n.color ? 'on' : ''}" style="background:${c}" onclick="corNota(${n.id}, '${k}')" title="Mudar cor" aria-label="Cor ${k}"></button>`).join('')}</div>
-      <span><button class="btn-icon" style="font-size:0.7rem;" onclick="converterNota(${n.id})" title="Transformar em lista de tarefas (uma tarefa por linha)" aria-label="Transformar em tarefas">Virar tarefas</button><button class="btn-icon del" onclick="apagarNota(${n.id})" title="Apagar anotação" aria-label="Apagar anotação">✕</button></span>
-    </div>
   </div>`;
 }
 function setCorpo(id, v) { const n = nota(id); if (n) { n.body = v; salvarDepois(); } }
 function setTipoNota(k) {
   kindAtual = k;
-  if (k === 'folha' && !state.notes.some(n => n.kind === 'folha' && n.board === boardAtual)) { const f = state.notes.find(n => n.kind === 'folha'); if (f) boardAtual = f.board; }
+  if (k === 'folha' && boardAtual !== 'todas' && !state.notes.some(n => n.kind === 'folha' && n.board === boardAtual)) { const f = state.notes.find(n => n.kind === 'folha'); if (f) boardAtual = f.board; }
   renderNotas();
 }
 function selNota(id) { notaSelId = id; renderNotas(); }
@@ -1592,7 +1777,7 @@ async function converterNota(id) {
     if (n.items.length && !(await confirmar('Transformar em anotação de texto? Cada tarefa vira uma linha (o status de concluída se perde).'))) return;
     n.body = n.items.map(i => i.text).join(String.fromCharCode(10)); n.items = []; n.kind = 'texto';
   }
-  kindAtual = n.kind;
+  if (kindAtual !== 'tudo') kindAtual = n.kind;
   await persistir(); renderNotas();
 }
 async function concluirHome(nid, iid) {
@@ -1600,41 +1785,79 @@ async function concluirHome(nid, iid) {
   it.done = true; await persistir(); renderInicio();
 }
 
+// Filtros comuns (busca, só importantes, concluídas) para um tipo de nota.
+function filtrarNotas(kind, board) {
+  const soImp = document.getElementById('notes-important').checked;
+  const txt = document.getElementById('notes-search').value.trim().toLowerCase();
+  return state.notes.filter(n => (board === '*' || (board ? n.board === board : naPasta(n))) && tipoDe(n) === kind &&
+    (kind !== 'lista' || (mostrarConcluidas ? notaConcluida(n) : !notaConcluida(n))) &&
+    (!soImp || n.important || (n.items || []).some(i => i.hi && !i.done)) &&
+    (!txt || (n.title || '').toLowerCase().includes(txt) || (n.body || '').toLowerCase().includes(txt) || (n.items || []).some(i => i.text.toLowerCase().includes(txt))))
+    .sort((x, y) => (y.important - x.important) || ((y.editado || y.created) - (x.editado || x.created)));
+}
+const KINDS = ['lista', 'texto', 'folha'];
+const NOME_KIND = { lista: 'Tarefas', texto: 'Anotações', folha: 'Folhas' };
+function cartaoFolha(n) {
+  return `<button type="button" class="folha-card" onclick="abrirFolha(${n.id})"><h4>${esc(n.title || 'Sem título')}</h4><div class="prev">${esc((n.body || '').slice(0, 420))}</div><div class="rod">${boardAtual === 'todas' ? esc(BOARDS[n.board] || '') + ' · ' : ''}${new Date(n.editado || n.created).toLocaleDateString('pt-BR')}${n.important ? ' · ★' : ''}</div></button>`;
+}
 function renderNotas() {
-  const pendentes = k => kindAtual === 'texto'
-    ? state.notes.filter(n => n.board === k && n.kind === 'texto').length
-    : kindAtual === 'folha' ? state.notes.filter(n => n.board === k && n.kind === 'folha').length
-    : state.notes.filter(n => n.board === k && n.kind !== 'texto' && n.kind !== 'folha').reduce((s, n) => s + n.items.filter(i => !i.done).length, 0);
+  // Contagens: quantos cartões aparecem em cada pasta e em cada tipo, com os filtros atuais.
+  const kindsVis = kindAtual === 'tudo' ? KINDS : [kindAtual];
   document.querySelectorAll('.board-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.board === boardAtual);
-    b.querySelector('.count').textContent = pendentes(b.dataset.board);
+    const bd = b.dataset.board === 'todas' ? '*' : b.dataset.board;
+    b.querySelector('.count').textContent = kindsVis.reduce((s, k) => s + filtrarNotas(k, bd).length, 0);
   });
-  document.querySelectorAll('[data-kind]').forEach(b => {
+  document.querySelectorAll('.seg [data-kind]').forEach(b => {
     b.classList.toggle('active', b.dataset.kind === kindAtual);
-    const q = b.dataset.kind === 'texto' ? state.notes.filter(n => n.kind === 'texto').length : b.dataset.kind === 'folha' ? state.notes.filter(n => n.kind === 'folha').length : state.notes.filter(n => n.kind !== 'texto' && n.kind !== 'folha').reduce((s, n) => s + n.items.filter(i => !i.done).length, 0);
-    b.textContent = `${b.dataset.kind === 'texto' ? 'Anotações' : b.dataset.kind === 'folha' ? 'Folhas' : 'Tarefas'} (${q})`;
+    const q = (b.dataset.kind === 'tudo' ? KINDS : [b.dataset.kind]).reduce((s, k) => s + filtrarNotas(k).length, 0);
+    b.innerHTML = `${b.dataset.kind === 'tudo' ? 'Tudo' : NOME_KIND[b.dataset.kind]}<span class="q">${q}</span>`;
   });
-  document.getElementById('btn-nova-nota').textContent = kindAtual === 'texto' ? '+ Nova anotação' : kindAtual === 'folha' ? '+ Nova folha' : '+ Nova lista de tarefas';
-  if (kindAtual === 'folha') { renderFolhas(); return; }
-  const soImp = document.getElementById('notes-important').checked;
-  const nConcl = state.notes.filter(n => n.board === boardAtual && (n.kind || 'lista') === kindAtual && notaConcluida(n)).length;
-  const bc = document.getElementById('btn-concluidas');
-  if (bc) { bc.textContent = mostrarConcluidas ? 'Voltar ao board' : `Concluídas (${nConcl})`; bc.classList.toggle('active', mostrarConcluidas); bc.style.display = kindAtual !== 'lista' ? 'none' : ''; }
-  const txt = document.getElementById('notes-search').value.trim().toLowerCase();
-  const lista = state.notes.filter(n => n.board === boardAtual && (n.kind || 'lista') === kindAtual && (mostrarConcluidas ? notaConcluida(n) : !notaConcluida(n)) &&
-    (!soImp || n.important || n.items.some(i => i.hi && !i.done)) &&
-    (!txt || n.title.toLowerCase().includes(txt) || (n.body || '').toLowerCase().includes(txt) || n.items.some(i => i.text.toLowerCase().includes(txt))))
-    .sort((a, b) => (b.important - a.important) || (b.created - a.created));
-  const total = state.notes.filter(n => n.board === boardAtual && (n.kind || 'lista') === kindAtual).length;
+  const imp = document.getElementById('notes-important').checked;
+  const cc = document.getElementById('notes-concl'); if (cc) cc.checked = mostrarConcluidas;
+  const fs = document.getElementById('filtros-sum');
+  if (fs) { const nf = (imp ? 1 : 0) + (mostrarConcluidas ? 1 : 0); fs.textContent = nf ? `Filtros (${nf})` : 'Filtros'; fs.classList.toggle('on', !!nf); }
+  montarMenuNovo();
+
   const grid = document.getElementById('notes-grid');
+  const pasta = boardAtual === 'todas' ? 'Todas as pastas' : BOARDS[boardAtual];
+  // Resumo no topo da página.
+  const pend = state.notes.filter(n => naPasta(n) && tipoDe(n) === 'lista').reduce((s, n) => s + n.items.filter(i => !i.done).length, 0);
+  const nTx = state.notes.filter(n => naPasta(n) && tipoDe(n) === 'texto').length;
+  const nFo = state.notes.filter(n => naPasta(n) && tipoDe(n) === 'folha').length;
+  document.getElementById('header-sub').textContent = `${pasta}: ${pend} ${pend === 1 ? 'tarefa pendente' : 'tarefas pendentes'} · ${nTx} ${nTx === 1 ? 'anotação' : 'anotações'} · ${nFo} ${nFo === 1 ? 'folha' : 'folhas'}`;
+
+  const vazio = msg => `<div class="notes-empty">${msg}<div class="form-actions"><button class="btn-primary" onclick="document.getElementById('novo-menu').open=true;event.stopPropagation()">+ Novo</button></div></div>`;
+  const temFiltro = imp || document.getElementById('notes-search').value.trim() || mostrarConcluidas;
+
+  if (kindAtual === 'tudo') {
+    grid.className = '';
+    const secoes = KINDS.map(k => {
+      const L = filtrarNotas(k);
+      if (!L.length) return '';
+      const corpo = k === 'folha' ? `<div class="folhas-grid">${L.map(cartaoFolha).join('')}</div>`
+        : `<div class="notes-grid">${L.map(k === 'texto' ? htmlTexto : htmlNota).join('')}</div>`;
+      return `<section class="notes-sec"><h3 class="notes-sec-title">${NOME_KIND[k]} <small>${L.length}</small><button class="btn-icon" style="border-radius:99px;" onclick="setTipoNota('${k}')">ver só ${NOME_KIND[k].toLowerCase()}</button></h3>${corpo}</section>`;
+    }).join('');
+    grid.innerHTML = secoes || (temFiltro ? '<div class="notes-empty">Nada encontrado com esses filtros.</div>'
+      : vazio(boardAtual === 'todas' ? 'Nenhuma nota ainda.' : `Nada em ${BOARDS[boardAtual]} ainda.<br>${DICAS[boardAtual]}`));
+    ajustarCorpos();
+    return;
+  }
+  if (kindAtual === 'folha') {
+    grid.className = '';
+    const L = filtrarNotas('folha');
+    grid.innerHTML = L.length ? `<div class="folhas-grid">${L.map(cartaoFolha).join('')}</div>`
+      : temFiltro ? '<div class="notes-empty">Nada encontrado com esses filtros.</div>'
+      : vazio('Nenhuma folha aqui ainda. Uma folha é uma página inteira: dá para escrever, marcar com marca-texto e imprimir.');
+    return;
+  }
+  const lista = filtrarNotas(kindAtual);
   const paginas = kindAtual === 'texto' && lista.length > 0;
-  grid.classList.toggle('notes-grid', !paginas);
-  grid.classList.toggle('pages-host', paginas);
+  grid.className = paginas ? 'pages-host' : 'notes-grid';
   grid.innerHTML = paginas ? renderPaginas(lista) : lista.length ? lista.map(htmlNota).join('')
-    : `<div class="notes-empty">${total ? 'Nenhuma nota com esse filtro.' : `${kindAtual === 'texto' ? 'Nenhuma anotação' : 'Nenhuma nota'} em ${BOARDS[boardAtual]} ainda.<br>${DICAS[boardAtual]}`}
-        ${total ? '' : `<div class="form-actions"><button class="btn-primary" onclick="novaNota()">+ Nova nota</button>${boardAtual === 'casa' ? '<button class="btn-ghost" onclick="novaNota(\'Lista de compras\')">Lista de compras</button>' : ''}</div>`}</div>`;
-  const p = pendentes(boardAtual);
-  document.getElementById('header-sub').textContent = `${BOARDS[boardAtual]}: ${kindAtual === 'texto' ? `${p} ${p === 1 ? 'anotação' : 'anotações'}` : `${p} ${p === 1 ? 'tarefa pendente' : 'tarefas pendentes'}`}`;
+    : temFiltro ? '<div class="notes-empty">Nada encontrado com esses filtros.</div>'
+    : vazio(`${kindAtual === 'texto' ? 'Nenhuma anotação' : 'Nenhuma lista de tarefas'} ${boardAtual === 'todas' ? 'ainda' : `em ${BOARDS[boardAtual]} ainda.<br>${DICAS[boardAtual]}`}`);
   ajustarCorpos();
 }
 
@@ -1815,8 +2038,8 @@ function cicloPadroesHtml() {
 }
 function cicloMarca(s, c) {
   const r = state.ciclo[s];
-  if (r && r.fluxo > 0) return `<span class="cal-cyc" style="background:#c0305f;opacity:${[0, 0.45, 0.75, 1][r.fluxo]}" title="Menstruação"></span>`;
-  if (c.previstos.has(s)) return '<span class="cal-cyc" style="border:2px dashed #c0305f" title="Menstruação prevista"></span>';
+  if (r && r.fluxo > 0) return `<span class="cal-cyc" style="background:#9c3d5b;opacity:${[0, 0.45, 0.75, 1][r.fluxo]}" title="Menstruação"></span>`;
+  if (c.previstos.has(s)) return '<span class="cal-cyc" style="border:2px dashed #9c3d5b" title="Menstruação prevista"></span>';
   if (c.fertil.has(s)) return `<span class="cal-cyc" style="background:#7cc9a0;${c.ovul.has(s) ? 'box-shadow:0 0 0 2px #2d7a4f;' : ''}" title="Janela fértil estimada"></span>`;
   return '';
 }
@@ -1858,7 +2081,7 @@ function renderCalendario() {
     </div>`;
   }
   document.getElementById('cal-grid').innerHTML = html;
-  document.getElementById('cal-legend').innerHTML = Object.values(TIPOS_EVENTO).map(t => `<span><span class="ev-dot" style="background:${t.cor}"></span>${t.nome}</span>`).join('') + '<span><span class="ev-dot" style="background:#c0305f"></span>Menstruação</span><span><span class="ev-dot" style="border:2px dashed #c0305f;background:none;box-sizing:border-box"></span>Prevista</span><span><span class="ev-dot" style="background:#7cc9a0"></span>Fértil (estimativa)</span>';
+  document.getElementById('cal-legend').innerHTML = Object.values(TIPOS_EVENTO).map(t => `<span><span class="ev-dot" style="background:${t.cor}"></span>${t.nome}</span>`).join('') + '<span><span class="ev-dot" style="background:#9c3d5b"></span>Menstruação</span><span><span class="ev-dot" style="border:2px dashed #9c3d5b;background:none;box-sizing:border-box"></span>Prevista</span><span><span class="ev-dot" style="background:#7cc9a0"></span>Fértil (estimativa)</span>';
 
   const sel = parseIso(calSel), selDate = new Date(sel.y, sel.m, sel.d);
   document.getElementById('day-title').textContent = `${DIAS_SEMANA[selDate.getDay()]}, ${sel.d} de ${MESES_LONGOS[sel.m].toLowerCase()}`;
@@ -2122,8 +2345,8 @@ function renderInicio() {
   desenhar('chart-inicio', {
     type: 'bar',
     data: { labels: MESES, datasets: [
-      { label: 'Renda', data: porMes(e => e.tipo === 'entrada'), backgroundColor: 'rgba(45,122,79,0.75)', borderRadius: 3 },
-      { label: 'Despesas', data: porMes(e => e.tipo === 'saida'), backgroundColor: 'rgba(176,48,96,0.75)', borderRadius: 3 }
+      { label: 'Renda', data: porMes(e => e.tipo === 'entrada'), backgroundColor: 'rgba(95,138,110,0.85)', borderRadius: 3 },
+      { label: 'Despesas', data: porMes(e => e.tipo === 'saida'), backgroundColor: 'rgba(156,61,91,0.75)', borderRadius: 3 }
     ] },
     options: { responsive: true, maintainAspectRatio: false, plugins: legenda('bottom'), scales: { x: { grid: { display: false } }, y: eixoK } }
   });
@@ -2481,10 +2704,10 @@ function setHeader(label, titulo) {
 function renderTudo() {
   const aba = abaAtual;
   const financas = FIN_TABS.includes(aba);
-  document.getElementById('year-select').style.visibility = financas ? '' : 'hidden';
+  document.getElementById('year-select').style.display = financas ? '' : 'none';
   document.body.classList.toggle('fin', financas);
   const vb = document.getElementById('vida-bar'); vb.style.display = ['visao-geral', 'calendario'].includes(aba) ? 'flex' : 'none';
-  vb.querySelectorAll('button').forEach(b => { const on = b.dataset.v === vida; b.style.color = on ? 'var(--gold)' : ''; b.style.borderColor = on ? 'var(--gold)' : ''; });
+  vb.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === vida));
   if (aba === 'anotacoes') { setHeader('Anotações', 'Minhas <em>Notas</em>'); renderNotas(); return; }
   if (aba === 'calendario') { setHeader('Agenda', 'Meu <em>Calendário</em>'); renderCalendario(); return; }
   if (aba === 'dados') { setHeader('Configurações', 'Dados e <em>ajustes</em>'); renderConfig(); return; }
@@ -3517,23 +3740,9 @@ function limparFolha(html) {
   walk(doc.body, out);
   return out.innerHTML;
 }
-function renderFolhas() {
-  const bc = document.getElementById('btn-concluidas'); if (bc) bc.style.display = 'none';
-  const txt = document.getElementById('notes-search').value.trim().toLowerCase();
-  const L = state.notes.filter(n => n.kind === 'folha' && n.board === boardAtual && (!txt || (n.title || '').toLowerCase().includes(txt) || (n.body || '').toLowerCase().includes(txt)))
-    .sort((a, b) => (b.important - a.important) || ((b.editado || b.created) - (a.editado || a.created)));
-  const temModelo = id => state.notes.some(n => n.kind === 'folha' && n.modelo === id);
-  const modelos = MODELOS_FOLHA.filter(m => !temModelo(m.id));
-  document.getElementById('notes-grid').innerHTML = `<div class="folhas-grid">
-    ${modelos.length ? `<div class="folha-modelos">Modelos prontos: ${modelos.map(m => `<button class="btn-ghost" onclick="folhaDeModelo('${m.id}')">+ ${esc(m.nome)}</button>`).join('')}</div>` : ''}
-    ${L.map(n => `<button type="button" class="folha-card" onclick="abrirFolha(${n.id})"><h4>${esc(n.title || 'Sem título')}</h4><div class="prev">${esc((n.body || '').slice(0, 420))}</div><div class="rod">${new Date(n.editado || n.created).toLocaleDateString('pt-BR')}${n.important ? ' · importante' : ''}</div></button>`).join('')
-      || `<div class="notes-empty" style="grid-column:1/-1">Nenhuma folha em ${BOARDS[boardAtual]} ainda. Uma folha é uma página inteira, como no Notes: dá para escrever, marcar com marca-texto e imprimir.<div class="form-actions"><button class="btn-primary" onclick="novaFolha()">+ Nova folha</button></div></div>`}
-  </div>`;
-  const nf = state.notes.filter(n => n.board === boardAtual && n.kind === 'folha').length;
-  document.getElementById('header-sub').textContent = `${BOARDS[boardAtual]}: ${nf} ${nf === 1 ? 'folha' : 'folhas'}`;
-}
-async function novaFolha(titulo, html, extra) {
-  const n = { id: uid(), board: boardAtual, kind: 'folha', title: titulo || '', html: html || '', body: '', color: 'rosa', important: false, items: [], created: Date.now(), ...(extra || {}) };
+function renderFolhas() { renderNotas(); }
+async function novaFolha(titulo, html, extra, board) {
+  const n = { id: uid(), board: board || pastaPadrao(), kind: 'folha', title: titulo || '', html: html || '', body: '', color: 'rosa', important: false, items: [], created: Date.now(), ...(extra || {}) };
   if (html) { const t = document.createElement('div'); t.innerHTML = html; n.body = t.textContent.replace(/\s+/g, ' ').trim(); }
   state.notes.push(n); await persistir(); renderNotas(); abrirFolha(n.id); return n;
 }
@@ -3541,7 +3750,8 @@ async function folhaDeModelo(id) {
   const m = MODELOS_FOLHA.find(x => x.id === id); if (!m) return;
   try {
     const html = await (await fetch(m.url, { cache: 'no-store' })).text();
-    boardAtual = m.board; await novaFolha(m.nome, limparFolha(html), { modelo: m.id });
+    if (boardAtual !== 'todas') boardAtual = m.board;
+    await novaFolha(m.nome, limparFolha(html), { modelo: m.id }, m.board);
   } catch (e) { avisar('Não consegui abrir o modelo agora. Tente de novo.'); }
 }
 function folhaOverlay() {
@@ -3574,7 +3784,7 @@ function abrirFolha(id) {
   ov.querySelector('#folha-titulo').value = n.title || '';
   ov.querySelector('#folha-corpo').innerHTML = n.html || '';
   ov.querySelector('#folha-board').value = n.board;
-  ov.querySelector('#folha-imp').style.color = n.important ? '#f3b6c8' : '';
+  ov.querySelector('#folha-imp').style.color = n.important ? '#e3b3c1' : '';
   ov.classList.add('show'); ov.scrollTop = 0; document.body.style.overflow = 'hidden';
   if (!n.title) setTimeout(() => ov.querySelector('#folha-titulo').focus(), 50);
 }
@@ -3601,13 +3811,13 @@ function folhaMarca(cor) {
   folhaSalvar();
 }
 async function folhaBoard(v) { const n = nota(folhaAberta); if (!n) return; n.board = v; await persistir(); }
-async function folhaImportante() { const n = nota(folhaAberta); if (!n) return; n.important = !n.important; document.getElementById('folha-imp').style.color = n.important ? '#f3b6c8' : ''; await persistir(); }
+async function folhaImportante() { const n = nota(folhaAberta); if (!n) return; n.important = !n.important; document.getElementById('folha-imp').style.color = n.important ? '#e3b3c1' : ''; await persistir(); }
 async function fecharFolha() {
   clearTimeout(folhaTimer); const n = nota(folhaAberta);
   if (n && !n.title.trim() && !n.body.trim()) state.notes = state.notes.filter(x => x.id !== n.id);
   await persistir();
   document.getElementById('folha-ov').classList.remove('show'); document.body.style.overflow = ''; folhaAberta = null;
-  if (n) boardAtual = n.board;
+  if (n && boardAtual !== 'todas') boardAtual = n.board;
   renderNotas();
 }
 async function apagarFolha() {

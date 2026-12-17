@@ -30,8 +30,8 @@
   document.addEventListener('DOMContentLoaded', () => {
     const b = document.createElement('div');
     b.setAttribute('role', 'note');
-    b.style.cssText = 'position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:14px;z-index:9999;background:#1a1216;color:#f6e6ed;border-radius:999px;padding:8px 10px 8px 16px;font:500 13px/1.3 "DM Sans",system-ui,sans-serif;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center';
-    b.innerHTML = '<span>Demonstração com dados fictícios · pode mexer à vontade, nada é salvo</span><button type="button" onclick="reiniciarDemo()" style="background:none;border:1px solid #6b4a5a;color:#f6e6ed;border-radius:999px;padding:5px 12px;font:inherit;cursor:pointer">Recomeçar</button><a href="/#projetos" style="background:#f3b6c8;color:#1a1216;border-radius:999px;padding:5px 12px;text-decoration:none;font-weight:600">Voltar ao portfólio</a>';
+    b.style.cssText = 'position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:14px;z-index:9999;background:#2e2629;color:#eadfe2;border-radius:999px;padding:8px 10px 8px 16px;font:500 13px/1.3 "DM Sans",system-ui,sans-serif;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center';
+    b.innerHTML = '<span>Demonstração com dados fictícios · pode mexer à vontade, nada é salvo</span><button type="button" onclick="reiniciarDemo()" style="background:none;border:1px solid #6e5d63;color:#eadfe2;border-radius:999px;padding:5px 12px;font:inherit;cursor:pointer">Recomeçar</button><a href="/#projetos" style="background:#e3b3c1;color:#2e2629;border-radius:999px;padding:5px 12px;text-decoration:none;font-weight:600">Voltar ao portfólio</a>';
     document.body.appendChild(b);
     document.body.style.paddingBottom = '70px';
   });
