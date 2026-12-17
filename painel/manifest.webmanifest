@@ -5,8 +5,8 @@
   "start_url": "/painel/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#fff5f8",
-  "theme_color": "#1a1216",
+  "background_color": "#fcf9f9",
+  "theme_color": "#9c3d5b",
   "lang": "pt-BR",
   "icons": [
     { "src": "/painel/icon-192.png", "sizes": "192x192", "type": "image/png" },
