@@ -86,7 +86,7 @@ window.montarDemo = function () {
   const estado = {
     versao: 3, entries, nextId: id, notes, events, seq: uidN + 1, ciclo,
     caixa: { saldo: 0, contas: [], entradas: [{ id: uid(), nome: 'Salário', valor: 6200, dia: 5 }], cartaoValor: 0, cartaoDia: 5, reserva: 8400, reservaMeses: 6, usarBancos: true, cartaoBanco: 2, contasMeses: 3 },
-    orc: { limites: { 'Alimentação': 1250, 'Transporte': 400, 'Lazer': 250, 'Moradia': 2450, 'Fixos Digitais': 80, 'Pets': 200 } },
+    orc: { limites: { 'Alimentação': 1250, 'Transporte': 400, 'Lazer': 250, 'Moradia': 2450, 'Fixos Digitais': 80, 'Pets': 200 }, teto: 5200, guardarMes: 600 },
     metas: [{ id: uid(), nome: 'Viagem de férias', alvo: 6000, guardado: 2100, prazo: iso(noMes(7, 1)).slice(0, 7) }, { id: uid(), nome: 'Reserva de emergência', alvo: 20000, guardado: 8400, prazo: '' }],
     pomo: {}, bancoVistos: {}, regras: { 'mercado': { categoria: 'Alimentação' }, 'drogasil': { categoria: 'Saúde' }, 'shell': { categoria: 'Transporte' }, 'petz': { categoria: 'Pets' }, 'ifood': { categoria: 'Alimentação' } }, salario: { bruto: 7500, dia: 5, diasUteis: 22, vrDia: 40, descBenef: 10, plano: 0, outros: 0, vrPct: 30, entradaId: null },
     beneficios: {}, assin: { ignorar: {} }, treino: { academia, metaSemana: 3 }, meusNomes: ['Ana Exemplo da Silva'], parceiro: ['Rafael Exemplo'], _ts: Date.now()
@@ -117,7 +117,7 @@ window.montarDemo = function () {
     'banco-dados': banco,
     'pluggy-itens': { itens: [{ id: 'demo-nu', banco: 'Nubank' }, { id: 'demo-itau', banco: 'Itaú' }] },
     'strava-corridas': { atualizado: new Date(Date.now() - 6 * 36e5).toISOString(), atleta: 'Ana Exemplo', conectado: true, corridas },
-    'hab-plano': { tarefas: ['Ler 20 páginas', 'Beber 2 L de água', 'Revisar agenda do dia seguinte'], treinos: ['Descanso', 'Corrida leve', 'Musculação: superiores', 'Corrida intervalada', 'Musculação: inferiores', 'Mobilidade', 'Longão'] }
+    'hab-plano': { tarefas: [{ id: 'd1', nome: 'Ler 20 páginas' }, { id: 'd2', nome: 'Beber 2 L de água' }, { id: 'd3', nome: 'Revisar agenda do dia seguinte' }], treinos: ['Descanso', 'Corrida leve', 'Musculação: superiores', 'Corrida intervalada', 'Musculação: inferiores', 'Mobilidade', 'Longão'] }
   };
   void mesTx;
   return docs;
