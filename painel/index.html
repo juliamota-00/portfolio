@@ -520,6 +520,10 @@ footer a { color: var(--gold); text-decoration: none; }
   .page-editor .postit-title { font-size: 1.35rem; }
 }
 .mais-graficos { margin-bottom: 1.5rem; }
+.add-form.fechado { display: none; }
+.mes-nav { display: inline-flex; align-items: center; gap: 0.25rem; }
+.ev-novo > summary::-webkit-details-marker { display: none; }
+.ev-novo[open] > summary { display: none !important; }
 .mais-graficos > summary { cursor: pointer; font-size: 0.85rem; color: var(--gold); padding: 0.3rem 0 0.9rem; }
 /* ═══ MENU LATERAL E BARRA DE DESTAQUE ═══ */
 :root { --side-w: 240px; --grad: linear-gradient(115deg, #7c2d46 0%, #9c3d5b 50%, #b5607b 100%); }
@@ -605,7 +609,6 @@ body { padding-left: var(--side-w); }
     <button class="tab-btn" data-tab="orcamento">Orçamento</button>
     <button class="tab-btn" data-tab="assinaturas">Assinaturas</button>
     <button class="tab-btn" data-tab="ir">Imposto de Renda</button>
-    <button class="tab-btn" data-tab="bancos">Bancos</button>
   </div>
   <button class="tab-btn" data-tab="anotacoes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Anotações</button>
   <button class="tab-btn" data-tab="calendario"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
@@ -637,12 +640,12 @@ body { padding-left: var(--side-w); }
   <div class="tab-content active" id="tab-visao-geral">
     <div class="home-grid">
       <div class="home-card" style="grid-column:1/-1;"><div class="home-title">Resumo inteligente</div><div id="home-ia"></div></div>
-      <div class="home-card"><div class="home-title">Agenda e lembretes</div><div id="home-agenda"></div><div class="home-link"><button class="btn-ghost" onclick="abrirAba('calendario')">Abrir calendário</button> <button class="btn-ghost" onclick="abrirAba('caixa')">Contas a pagar</button></div></div>
+      <div class="home-card"><div class="home-title">Agenda da semana</div><div id="home-agenda"></div><div class="home-link"><button class="btn-ghost" onclick="abrirAba('calendario')">Abrir calendário</button> <button class="btn-ghost" onclick="abrirAba('caixa')">Contas a pagar</button></div></div>
       <div class="home-card"><div class="home-title">Tarefas importantes</div><div id="home-tarefas"></div><div class="home-link"><button class="btn-ghost" onclick="irNotas('lista')">Ver todas as tarefas</button></div></div>
       <div class="home-card"><div class="home-title">Anotações em destaque</div><div id="home-notas"></div><div class="home-link"><button class="btn-ghost" onclick="irNotas('texto')">Ver anotações</button></div></div>
       <div class="home-card"><div class="home-title" id="home-fin-title">Finanças</div><div class="home-snippet" id="home-fin-resumo"></div><div class="chart-canvas-wrap" id="home-fin-chart" style="height:170px;margin-top:0.6rem;"><canvas id="chart-inicio"></canvas></div><div class="home-link"><button class="btn-ghost" id="btn-priv" onclick="togglePriv()">Desbloquear valores</button> <button class="btn-ghost" onclick="abrirAba('financas')">Ver finanças</button></div></div>
       <div class="home-card" id="home-pomo" style="text-align:center;">
-      <div class="home-title">Pomodoro · foco</div>
+      <details class="pomo-det"><summary class="home-title" style="cursor:pointer;margin:0;">Pomodoro · foco</summary><div style="margin-top:0.8rem;">
       <div style="display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:1rem;">
         <button class="btn-ghost" onclick="pomoModo(25,5)">25 + 5</button>
         <button class="btn-ghost" onclick="pomoModo(20,5)">20 + 5</button>
@@ -657,6 +660,7 @@ body { padding-left: var(--side-w); }
         <input type="text" id="pomo-link" placeholder="Cole o link da playlist (Spotify ou YouTube)" onchange="pomoLink()" style="width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--surface);color:inherit;border-radius:4px;padding:0.6rem;font-family:inherit;margin-bottom:0.6rem;" />
         <a class="btn-ghost" id="pomo-sp" href="https://open.spotify.com/" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;">Abrir a playlist</a>
       </div>
+      </div></details>
     </div>
     </div>
   </div>
@@ -679,6 +683,7 @@ body { padding-left: var(--side-w); }
       <div class="metric-card"><div class="metric-label">% renda gasta</div><div class="metric-value" id="vg-pct">—</div><div class="budget-bar-bg"><div class="budget-bar-fill" id="vg-bar" style="width:0%"></div></div></div>
     </div>
     <div style="margin-bottom:1rem;"><select class="pill-select month-filter" id="vg-month-filter" onchange="renderVisaoGeral()"></select></div>
+    <div id="vg-teto"></div>
     <div id="vg-casal"></div>
     <div class="charts-grid">
       <div class="chart-card"><div class="chart-title">Renda vs despesas por mês</div><div class="chart-canvas-wrap"><canvas id="chart-monthly"></canvas></div></div>
@@ -696,7 +701,9 @@ body { padding-left: var(--side-w); }
 
   <!-- LANÇAMENTOS -->
   <div class="tab-content" id="tab-lancamentos">
-    <div class="add-form" id="add-form">
+    <div id="bancos-root" style="margin-bottom:1.4rem;"></div>
+    <button class="btn-primary" id="btn-abrir-form" onclick="abrirFormLanc()" style="margin-bottom:1.2rem;">+ Adicionar lançamento</button>
+    <div class="add-form fechado" id="add-form">
       <div class="form-title" id="form-title">Adicionar lançamento</div>
       <div class="form-row form-row-4">
         <div class="field"><label for="inp-desc">Descrição</label><input type="text" id="inp-desc" placeholder="Ex.: Conta de luz, Salário…" autocomplete="off" /></div>
@@ -719,7 +726,7 @@ body { padding-left: var(--side-w); }
       <div class="field"><label for="inp-venc">Vencimento (só se ainda vai pagar)</label><input type="date" id="inp-venc" /></div>
       <div class="form-actions">
         <button class="btn-primary" id="btn-save" onclick="salvarLancamento()">Adicionar</button>
-        <button class="btn-ghost" id="btn-cancel" onclick="cancelarEdicao()" style="display:none">Cancelar</button>
+        <button class="btn-ghost" id="btn-cancel" onclick="cancelarEdicao()">Fechar</button>
       </div>
       <div class="form-status" id="form-status"></div>
     </div>
@@ -749,7 +756,7 @@ body { padding-left: var(--side-w); }
         <input type="search" class="search-input" id="filter-text" placeholder="Buscar…" oninput="renderTabela()" />
         <select class="pill-select" id="filter-cat" onchange="renderTabela()"></select>
         <select class="pill-select" id="filter-origem" onchange="renderTabela()" aria-label="Origem"><option value="all">Todas as origens</option><option value="banco">Conta (banco)</option><option value="cartao">Cartão (banco)</option><option value="manual">Manual</option></select>
-        <select class="pill-select month-filter" id="filter-month" onchange="renderTabela()"></select>
+        <span class="mes-nav"><button class="filter-btn" onclick="mesLanc(-1)" aria-label="Mês anterior">‹</button><select class="pill-select month-filter" id="filter-month" onchange="renderTabela()"></select><button class="filter-btn" onclick="mesLanc(1)" aria-label="Próximo mês">›</button></span>
         <button class="btn-ghost btn-planilha" onclick="exportarExcel()" title="Lançamentos do ano selecionado e resumo mensal (.xlsx)">Baixar planilha</button>
       </div>
     </div>
@@ -772,11 +779,13 @@ body { padding-left: var(--side-w); }
   <div class="tab-content" id="tab-ir"><div id="ir-root"></div></div>
 
   <!-- BANCOS -->
-  <div class="tab-content" id="tab-bancos"><div id="bancos-root"></div></div>
+  <div class="tab-content" id="tab-bancos"></div>
 
   <!-- ORÇAMENTO -->
   <div class="tab-content" id="tab-orcamento">
     <div id="orc-limites"></div>
+    <div id="orc-metas"></div>
+    <details class="mais-graficos" style="margin-top:1.2rem;"><summary>Ver médias e gastos por categoria no ano</summary>
     <div class="cards-row" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
       <div class="metric-card"><div class="metric-label">Gasto mensal médio</div><div class="metric-value expense" id="orc-media">—</div><div class="metric-sub">média dos meses com lançamento</div></div>
       <div class="metric-card"><div class="metric-label">Mês mais caro</div><div class="metric-value" style="font-size:1.2rem;" id="orc-max">—</div><div class="metric-sub" id="orc-max-val"></div></div>
@@ -786,7 +795,7 @@ body { padding-left: var(--side-w); }
     <div class="budget-grid" id="orc-grid"></div>
     <div class="section-header">Gastos mensais vs média</div>
     <div class="chart-card" style="margin-bottom:1.5rem;"><div class="chart-canvas-wrap" style="height:260px;"><canvas id="chart-orc-monthly"></canvas></div></div>
-    <div id="orc-metas"></div>
+    </details>
   </div>
 
   <!-- ANOTAÇÕES -->
@@ -845,8 +854,8 @@ body { padding-left: var(--side-w); }
           <div class="side-title" id="day-title">—</div>
           <div id="day-events"></div>
           <div id="day-tarefas"></div>
-          <div style="margin-top:1rem;">
-            <div class="field"><label for="ev-title">Novo registro</label><input type="text" id="ev-title" placeholder="Ex.: Conta de luz, Remédio das gatas" onkeydown="if(event.key==='Enter')addEvento()" /></div>
+          <details class="ev-novo" id="ev-novo" style="margin-top:1rem;"><summary class="btn-primary" style="display:inline-block;list-style:none;cursor:pointer;">+ Novo registro neste dia</summary><div style="margin-top:0.9rem;">
+            <div class="field"><label for="ev-title">O que é</label><input type="text" id="ev-title" placeholder="Ex.: Conta de luz, Remédio das gatas" onkeydown="if(event.key==='Enter')addEvento()" /></div>
             <div class="form-row" style="grid-template-columns:1fr 1fr;">
               <div class="field"><label for="ev-tipo">Tipo</label><select id="ev-tipo" onchange="mostrarConta()"></select></div>
               <div class="field"><label for="ev-repeat">Repetir</label><select id="ev-repeat" onchange="mostrarDias()"><option value="none">Não repete</option><option value="weekly">Toda semana</option><option value="monthly">Todo mês</option><option value="yearly">Todo ano</option><option value="dias">Dias da semana…</option></select></div>
@@ -862,10 +871,10 @@ body { padding-left: var(--side-w); }
               <div class="side-note" style="margin:0 0 0.7rem;">Ao marcar como paga, o app pergunta se lança nas Despesas.</div>
             </div>
             <button class="btn-primary" onclick="addEvento()">Adicionar</button>
-            <div id="day-ciclo"></div>
-          </div>
+          </div></details>
+          <div id="day-ciclo"></div>
         </div>
-        <div class="side-card">
+        <div class="side-card" style="display:none">
           <div class="side-title">Próximos 30 dias</div>
           <div id="upcoming"></div>
         </div>
@@ -873,7 +882,7 @@ body { padding-left: var(--side-w); }
           <div class="side-title">Ciclo</div>
           <div class="side-note" id="ciclo-info"></div>
         </div>
-        <div class="side-card">
+        <div class="side-card" style="display:none">
           <div class="side-title">Contas do mês</div>
           <div id="contas-mes"></div>
         </div>
@@ -884,6 +893,11 @@ body { padding-left: var(--side-w); }
   <!-- DADOS -->
   <div class="tab-content" id="tab-dados">
     <div id="cfg-regras"></div>
+    <div class="data-card">
+      <h3>Imposto de Renda</h3>
+      <p>Deduções de saúde, educação e previdência do ano. Aparece no menu de Finanças de janeiro a maio; no resto do ano, abra por aqui.</p>
+      <div class="form-actions"><button class="btn-ghost" onclick="abrirAba('ir')">Abrir Imposto de Renda</button></div>
+    </div>
     <div class="data-card">
       <h3>Backup</h3>
       <p>Baixe uma cópia de tudo (lançamentos de todos os anos, anotações e calendário) num arquivo .json. Use "Importar" para restaurar ou levar os dados para outro lugar.</p>
@@ -1221,6 +1235,7 @@ function editarLancamento(id) {
   document.getElementById('repeat-wrap').style.display = 'none';
   document.getElementById('add-form').classList.add('editing');
   abrirAba('lancamentos');
+  abrirFormLanc(true);
   document.getElementById('add-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
   document.getElementById('inp-desc').focus();
 }
@@ -1230,10 +1245,20 @@ function cancelarEdicao(manterStatus) {
   limparForm();
   document.getElementById('form-title').textContent = 'Adicionar lançamento';
   document.getElementById('btn-save').textContent = 'Adicionar';
-  document.getElementById('btn-cancel').style.display = 'none';
+  document.getElementById('btn-cancel').style.display = ''; // Cancelar também fecha o formulário
   document.getElementById('repeat-wrap').style.display = '';
   document.getElementById('add-form').classList.remove('editing');
-  if (!manterStatus) document.getElementById('form-status').textContent = '';
+  if (!manterStatus) { document.getElementById('form-status').textContent = ''; fecharFormLanc(); }
+}
+function abrirFormLanc(semFoco) {
+  document.getElementById('add-form').classList.remove('fechado');
+  document.getElementById('btn-abrir-form').style.display = 'none';
+  document.getElementById('btn-cancel').style.display = '';
+  if (!semFoco) document.getElementById('inp-desc').focus();
+}
+function fecharFormLanc() {
+  document.getElementById('add-form').classList.add('fechado');
+  document.getElementById('btn-abrir-form').style.display = '';
 }
 
 function parcAuto() {
@@ -1269,6 +1294,7 @@ let ultimaFin = 'financas';
 let homePriv = window.DEMO ? false : (() => { try { return localStorage.getItem('jm-priv') !== '0'; } catch (e) { return true; } })();
 function menuLateral(abrir) { document.body.classList.toggle('menu-aberto', abrir === undefined ? !document.body.classList.contains('menu-aberto') : abrir); }
 function abrirAba(tab) {
+  if (tab === 'bancos') tab = 'lancamentos'; // Bancos agora mora dentro de Lançamentos
   const fin = FIN_TABS.includes(tab); if (fin) ultimaFin = tab;
   menuLateral(false);
   const lb = document.querySelector(`.tab-btn[data-tab="${tab}"]`), ma = document.getElementById('mob-aba');
@@ -1283,6 +1309,8 @@ function abrirAba(tab) {
 }
 document.querySelectorAll('.grupo-btn').forEach(b => b.addEventListener('click', () => abrirAba(ultimaFin)));
 document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => abrirAba(b.dataset.tab)));
+// Imposto de Renda só aparece no menu de janeiro a maio (época da declaração); no resto do ano fica em Configurações.
+(() => { const b = document.querySelector('.tab-btn[data-tab="ir"]'); if (b && new Date().getMonth() > 4) b.style.display = 'none'; })();
 
 document.querySelectorAll('.filter-group').forEach(g => {
   g.addEventListener('click', ev => {
@@ -1304,10 +1332,17 @@ function montarAnos() {
   document.getElementById('year-select').innerHTML = anos.map(a => `<option value="${a}" ${a === ano ? 'selected' : ''}>${a}</option>`).join('');
 }
 
+function mesLanc(d) {
+  const sel = document.getElementById('filter-month');
+  const m = sel.value === 'all' ? new Date().getMonth() : Number(sel.value) + d;
+  sel.value = String(Math.max(0, Math.min(11, m)));
+  renderTabela();
+}
 function montarSelects() {
   const opts = MESES_LONGOS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
   document.querySelectorAll('.month-filter').forEach(sel => {
-    const atual = sel.value || 'all';
+    // Lançamentos abre no mês atual (um mês por vez); o Resumo continua no ano todo.
+    const atual = sel.value || (sel.id === 'filter-month' && ano === new Date().getFullYear() ? String(new Date().getMonth()) : 'all');
     sel.innerHTML = `<option value="all">${sel.id === 'filter-month' ? 'Todos os meses' : 'Todo o ano'}</option>` + opts;
     sel.value = atual;
   });
@@ -1366,6 +1401,7 @@ function renderVisaoGeral() {
   ['vg-income-sub', 'vg-expense-sub', 'vg-balance-sub'].forEach(id => document.getElementById(id).textContent = label);
   document.getElementById('header-sub').textContent = `${fmtBRL(income)} de renda · ${fmtBRL(expense)} de despesas · saldo ${fmtBRL(balance)} (${label})`;
 
+  renderTeto(mf);
   renderCasalResumo(scope, label, mf);
 
   const alertEl = document.getElementById('alert-container');
@@ -1423,6 +1459,36 @@ function renderVisaoGeral() {
     : `${fmtBRL(income)} de renda em ${label}. Gastos fixos: ${fmtBRL(fixas)} (${pf}% da renda). Gastos variáveis: ${fmtBRL(variaveis)} (${pv}% da renda). ` +
       (balance >= 0 ? `Saldo positivo de ${fmtBRL(balance)}.` : `Saldo negativo de ${fmtBRL(-balance)}.`);
 }
+
+// Teto de gastos do mês e meta de guardar por mês (Investimentos conta como guardado, não como gasto).
+function renderTeto(mf) {
+  const el = document.getElementById('vg-teto'); if (!el) return;
+  const o = state.orc || (state.orc = { limites: {} });
+  const m = mf === 'all' ? (ano === new Date().getFullYear() ? new Date().getMonth() : 11) : Number(mf);
+  const doMes = doAno().filter(e => e.mes === m && e.tipo === 'saida');
+  const gasto = soma(doMes.filter(e => paiDe(e.categoria) !== 'Investimentos'));
+  const guardado = soma(doMes.filter(e => paiDe(e.categoria) === 'Investimentos'));
+  const barra = (v, alvo, inverso) => {
+    const p = alvo > 0 ? Math.round(v / alvo * 100) : 0;
+    const cor = inverso ? (p >= 100 ? 'var(--success)' : 'var(--gold)') : (p > 100 ? 'var(--danger)' : p > 85 ? 'var(--warning)' : 'var(--success)');
+    return `<div class="budget-bar-bg"><div class="budget-bar-fill" style="width:${Math.min(p, 100)}%;background:${cor}"></div></div>`;
+  };
+  const txtTeto = !o.teto ? 'Defina quanto quer gastar no máximo por mês.'
+    : gasto > o.teto ? `Passou ${fmtBRL(gasto - o.teto)} do teto.` : `Ainda pode gastar ${fmtBRL(o.teto - gasto)}.`;
+  const txtGuardar = !o.guardarMes ? 'Defina quanto quer guardar por mês. Lance na categoria Investimentos.'
+    : guardado >= o.guardarMes ? 'Meta do mês cumprida!' : `Faltam ${fmtBRL(o.guardarMes - guardado)} para a meta.`;
+  el.innerHTML = `<div class="charts-grid" style="margin-bottom:1rem;">
+    <div class="chart-card"><div class="orc-topo"><div class="chart-title" style="margin:0;">Teto de gastos · ${MESES_LONGOS[m]}</div>
+      <input type="number" class="search-input" style="width:8rem;min-width:0;" min="0" step="50" inputmode="decimal" value="${o.teto || ''}" placeholder="Teto (R$)" aria-label="Teto de gastos do mês" onchange="setMetaMes('teto', this.value)" /></div>
+      <div class="money" style="font-size:1.25rem;margin:0.6rem 0 0.3rem;">${fmtBRL(gasto)}${o.teto ? ` <span class="home-snippet" style="display:inline">de ${fmtBRL(o.teto)}</span>` : ''}</div>
+      ${o.teto ? barra(gasto, o.teto) : ''}<div class="home-snippet" style="margin-top:0.4rem;">${txtTeto}</div></div>
+    <div class="chart-card"><div class="orc-topo"><div class="chart-title" style="margin:0;">Guardar no mês · ${MESES_LONGOS[m]}</div>
+      <input type="number" class="search-input" style="width:8rem;min-width:0;" min="0" step="50" inputmode="decimal" value="${o.guardarMes || ''}" placeholder="Meta (R$)" aria-label="Meta de guardar por mês" onchange="setMetaMes('guardarMes', this.value)" /></div>
+      <div class="money" style="font-size:1.25rem;margin:0.6rem 0 0.3rem;">${fmtBRL(guardado)}${o.guardarMes ? ` <span class="home-snippet" style="display:inline">de ${fmtBRL(o.guardarMes)}</span>` : ''}</div>
+      ${o.guardarMes ? barra(guardado, o.guardarMes, true) : ''}<div class="home-snippet" style="margin-top:0.4rem;">${txtGuardar}</div></div>
+  </div>`;
+}
+async function setMetaMes(k, v) { const o = state.orc || (state.orc = { limites: {} }); o[k] = Math.max(0, Number(v) || 0); await persistir(); renderVisaoGeral(); }
 
 // Abre Lançamentos já filtrado pela categoria (inclui as subcategorias) e pelo mesmo período.
 function verLancamentosCat(cat, mf) {
@@ -1905,6 +1971,7 @@ function mostrarDias() { document.getElementById('ev-dias').style.display = docu
 const feito = (e, s) => (e.done || []).includes(s);
 const corTipo = t => (TIPOS_EVENTO[t] || TIPOS_EVENTO.pessoal).cor;
 
+document.getElementById('ev-novo').addEventListener('toggle', ev => { if (ev.target.open) setTimeout(() => document.getElementById('ev-title').focus(), 30); });
 function mudarMes(delta) { calM += delta; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } renderCalendario(); }
 function irHoje() { const d = new Date(); calY = d.getFullYear(); calM = d.getMonth(); calSel = hoje(); renderCalendario(); }
 function selecionarDia(s) { calSel = s; const a = parseIso(s); if (a.m !== calM || a.y !== calY) { calY = a.y; calM = a.m; } renderCalendario(); }
@@ -1927,6 +1994,7 @@ async function addEvento() {
   }
   state.events.push(ev);
   input.value = '';
+  const novo = document.getElementById('ev-novo'); if (novo) novo.open = false;
   document.getElementById('ev-repeat').value = 'none';
   document.getElementById('ev-hora').value = '';
   document.querySelectorAll('#ev-dias input').forEach(i => { i.checked = false; });
@@ -2247,10 +2315,11 @@ function htmlContasFuturas() {
     const titulo = k === 'atraso' ? 'Atrasadas (não marcadas como pagas)' : `${MESES_LONGOS[Number(k.slice(5)) - 1]} de ${k.slice(0, 4)}`;
     return `<div class="home-title" style="font-size:0.9rem;margin-top:0.9rem;display:flex;justify-content:space-between;"><span>${titulo}</span><span>${fmtBRL(soma)}</span></div>${grupos[k].map(linha).join('')}`;
   }).join('');
-  return `<div class="home-card" style="grid-column:1/-1;"><div class="home-title">Contas a pagar</div>
+  return `<details class="mais-graficos cx-pagar" style="margin:1rem 0 0;" ${contasPagarAberto ? 'open' : ''} ontoggle="contasPagarAberto = this.open"><summary>Marcar contas como pagas (${fmtBRL(total)} em aberto)</summary><div>
     <div class="form-row" style="grid-template-columns:1fr 1fr;align-items:end;"><div class="home-snippet">Previsto em aberto até ${n} ${n === 1 ? 'mês' : 'meses'}: <b>${fmtBRL(total)}</b><br>Marque a caixinha quando pagar. O app oferece lançar nas Despesas.</div><div class="field"><label for="cx-cm">Mostrar</label><select id="cx-cm" onchange="setCaixa('contasMeses', this.value)">${[3, 6, 12, 24].map(v => `<option value="${v}" ${v === n ? 'selected' : ''}>Próximos ${v} meses</option>`).join('')}</select></div></div>
-    ${blocos || '<div class="home-empty">Nenhuma conta cadastrada. No calendário, crie um compromisso do tipo “Conta a pagar” com valor, ou use o campo Vencimento em Lançamentos.</div>'}</div>`;
+    ${blocos || '<div class="home-empty">Nenhuma conta cadastrada. No calendário, crie um compromisso do tipo “Conta a pagar” com valor, ou use o campo Vencimento em Lançamentos.</div>'}</div></details>`;
 }
+let contasPagarAberto = false;
 function renderCaixa() {
   const c = state.caixa;
   if (c.saldo && !c.contas.length) { c.contas.push({ id: uid(), nome: 'Conta principal', saldo: c.saldo }); c.saldo = 0; persistir(); }
@@ -2264,7 +2333,7 @@ function renderCaixa() {
     return `<div class="home-row"><span class="when">${dataCurta(sd)}</span><span style="flex:1">Fatura<span class="meta">${det}</span></span><b>${fmtBRL(f.valor)}</b></div>`;
   }).join('');
   const modoBanco = c.usarBancos && c.contas.some(x => x.banco);
-  const blocoContas = `<div class="home-title" style="font-size:0.9rem;">Saldo nas contas</div>${contasVisiveis().map(x => x.banco ? `<div class="home-row"><span style="flex:1">${esc(x.nome)}<span class="meta">saldo atualizado pelo banco</span></span><b>${fmtBRL(Number(x.saldo) || 0)}</b></div>` : `<div class="home-row"><span style="flex:1">${esc(x.nome)}</span><input type="number" step="0.01" inputmode="decimal" value="${x.saldo}" style="width:8rem" onchange="setSaldoConta(${x.id}, this.value)" aria-label="Saldo de ${esc(x.nome)}" /><button class="btn-icon del" onclick="delContaCaixa(${x.id})" aria-label="Remover conta">✕</button></div>`).join('') || '<div class="home-empty">Nenhuma conta cadastrada ainda.</div>'}<div class="home-row"><span style="flex:1"><b>Total disponível</b></span><b class="${totalContas < 0 ? 'cx-neg' : ''}">${fmtBRL(totalContas)}</b></div>${modoBanco ? `<div class="home-snippet" style="margin:0.4rem 0 1rem;">Saldos vindos dos bancos conectados, atualizados todo dia. Para voltar a digitar à mão, desligue a opção em <button class="btn-ghost ia-btn" onclick="abrirAba('bancos')">Bancos</button></div>` : `<div class="form-row" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin:0.6rem 0 1rem;"><div class="field"><label for="cx-cnome">Conta</label><input type="text" id="cx-cnome" placeholder="Ex.: Nubank" /></div><div class="field"><label for="cx-csaldo">Saldo (R$)</label><input type="number" id="cx-csaldo" step="0.01" inputmode="decimal" placeholder="0,00" /></div><div class="field"><label>&nbsp;</label><button class="btn-ghost" onclick="addContaCaixa()">Adicionar conta</button></div></div>`}`;
+  const blocoContas = `<div class="home-title" style="font-size:0.9rem;">Saldo nas contas</div>${contasVisiveis().map(x => x.banco ? `<div class="home-row"><span style="flex:1">${esc(x.nome)}<span class="meta">saldo atualizado pelo banco</span></span><b>${fmtBRL(Number(x.saldo) || 0)}</b></div>` : `<div class="home-row"><span style="flex:1">${esc(x.nome)}</span><input type="number" step="0.01" inputmode="decimal" value="${x.saldo}" style="width:8rem" onchange="setSaldoConta(${x.id}, this.value)" aria-label="Saldo de ${esc(x.nome)}" /><button class="btn-icon del" onclick="delContaCaixa(${x.id})" aria-label="Remover conta">✕</button></div>`).join('') || '<div class="home-empty">Nenhuma conta cadastrada ainda.</div>'}<div class="home-row"><span style="flex:1"><b>Total disponível</b></span><b class="${totalContas < 0 ? 'cx-neg' : ''}">${fmtBRL(totalContas)}</b></div>${modoBanco ? `<div class="home-snippet" style="margin:0.4rem 0 1rem;">Saldos vindos dos bancos conectados, atualizados todo dia. Para voltar a digitar à mão, desligue a opção em <button class="btn-ghost ia-btn" onclick="abrirAba('bancos')">Lançamentos › Bancos conectados</button></div>` : `<div class="form-row" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin:0.6rem 0 1rem;"><div class="field"><label for="cx-cnome">Conta</label><input type="text" id="cx-cnome" placeholder="Ex.: Nubank" /></div><div class="field"><label for="cx-csaldo">Saldo (R$)</label><input type="number" id="cx-csaldo" step="0.01" inputmode="decimal" placeholder="0,00" /></div><div class="field"><label>&nbsp;</label><button class="btn-ghost" onclick="addContaCaixa()">Adicionar conta</button></div></div>`}`;
   const campo = (id, rot, v, ph, extra) => `<div class="field"><label for="${id}">${rot}</label><input type="number" id="${id}" step="0.01" inputmode="decimal" value="${v || ''}" placeholder="${ph}" ${extra} /></div>`;
   const neg = fx.mov.find(m => m.saldo < 0);
   const aviso = !fx.mov.length ? 'Informe o saldo, as entradas e a fatura do cartão. As contas do calendário (tipo Conta a pagar) entram sozinhas.'
@@ -2274,6 +2343,8 @@ function renderCaixa() {
   const porM = {}; state.entries.filter(e => e.tipo === 'saida' && e.ano === ano).forEach(e => { porM[e.mes] = (porM[e.mes] || 0) + e.val; });
   const ms = Object.values(porM), media = ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : 0;
   const meta = media * (c.reservaMeses || 3), pct = meta ? Math.min(100, Math.round((c.reserva || 0) / meta * 100)) : 0, faltaRes = Math.max(0, meta - (c.reserva || 0));
+  // A reserva fica nas Metas do Orçamento; aqui só aparece se ainda houver valor antigo guardado e nenhuma meta de reserva.
+  const reservaNoCaixa = Number(c.reserva) > 0 && !metas().some(m => /reserva/i.test(m.nome || ''));
   const livre = par.reduce((a, x) => a + x.val, 0), ultimoFim = par.length ? par[par.length - 1].fim : 0;
   const liberacoes = []; let acum = 0;
   par.forEach((x, k) => { acum += x.val; if (k === par.length - 1 || par[k + 1].fim !== x.fim) liberacoes.push(`<div class="home-row"><span class="when">${nomeMes(x.fim + 1)}</span><span style="flex:1">libera ${fmtBRL(acum)} por mês no total</span></div>`); });
@@ -2287,24 +2358,24 @@ function renderCaixa() {
       <div class="form-row" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:0.6rem;"><div class="field"><label for="cx-nome">Nome</label><input type="text" id="cx-nome" placeholder="Ex.: Salário" /></div>${campo('cx-val', 'Valor (R$)', '', '0,00', '')}${campo('cx-dia', 'Dia do mês', '', '5', 'min="1" max="31"')}<div class="field"><label>&nbsp;</label><button class="btn-ghost" onclick="addEntradaCaixa()">Adicionar entrada</button></div></div>
       <div class="home-title" style="font-size:0.9rem;margin-top:0.6rem;">Próximas faturas${FB ? ' (por cartão, vindas dos bancos)' : ''}</div>${infoFat}<div class="cx-aviso ${neg ? 'ruim' : ''}">${aviso}</div>
       ${linhasFx ? `<div class="home-row" style="font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)"><span class="when">Data</span><span style="flex:1">Movimento</span><span style="min-width:5.5rem;text-align:right">Valor</span><span style="min-width:5.5rem;text-align:right">Saldo</span></div>${linhasFx}` : ''}
+      ${htmlContasFuturas()}
     </div>
     ${htmlSalario()}
-    ${htmlContasFuturas()}
     <div class="home-card"><div class="home-title">Parcelas do cartão</div>
       ${par.map(x => `<div class="home-row"><span style="flex:1">${esc(x.desc)}<span class="meta">${fmtBRL(x.val)}/mês · termina em ${nomeMes(x.fim)} · ${x.falta === 0 ? 'última parcela' : 'faltam ' + x.falta + ' após este mês'}</span></span></div>`).join('') || '<div class="home-empty">Em Lançamentos, informe a parcela atual e o total das compras parceladas para acompanhar quando acabam.</div>'}
       ${liberacoes.length ? `<div class="home-title" style="font-size:0.9rem;margin-top:0.9rem;">Quando o valor é liberado</div>${liberacoes.join('')}` : ''}
     </div>
-    <div class="home-card"><div class="home-title">Reserva de emergência</div>
+    ${reservaNoCaixa ? `<div class="home-card"><div class="home-title">Reserva de emergência</div>
       <div class="form-row" style="grid-template-columns:1fr 1fr;">${campo('cx-res', 'Já guardado (R$)', c.reserva, '0,00', 'onchange="setCaixa(\'reserva\', this.value)"')}${campo('cx-resm', 'Meta em meses de gasto', c.reservaMeses, '3', 'min="1" max="12" onchange="setCaixa(\'reservaMeses\', this.value)"')}</div>
       ${meta ? `<div class="home-snippet">Gasto mensal médio em ${ano}: ${fmtBRL(media)}<br>Meta (${c.reservaMeses || 3} meses): ${fmtBRL(meta)}</div><div class="cx-bar"><span style="width:${pct}%"></span></div><div class="home-snippet">${pct}% da meta · faltam ${fmtBRL(faltaRes)}${livre > 0 && faltaRes > 0 ? `<br>Quando as parcelas acabarem (${nomeMes(ultimoFim + 1)}), ${fmtBRL(livre)}/mês ficam livres. Guardando tudo isso, a meta sai em cerca de ${Math.ceil(faltaRes / livre)} ${Math.ceil(faltaRes / livre) === 1 ? 'mês' : 'meses'}.` : ''}</div>` : '<div class="home-empty">Cadastre suas despesas para calcular a meta.</div>'}
-    </div>
+    </div>` : ''}
   </div>`;
 }
 
 function renderInicio() {
   const hj = hoje();
   const linhas = []; let pendHoje = 0;
-  for (let i = -45; i <= 14; i++) {
+  for (let i = -45; i <= 7; i++) {
     const s = somarDias(hj, i);
     eventosVida(s).forEach(e => {
       if (feito(e, s) || (i < 0 && ((e.repeat && e.repeat !== 'none' && !e.conta) || e.lembrete)) || (i < -7 && !e.conta)) return;
@@ -2316,12 +2387,12 @@ function renderInicio() {
   }
   notasVida().forEach(n => n.items.forEach(it => {
     if (it.done || !it.due) return;
-    const i = difDias(hj, it.due); if (i > 14) return;
+    const i = difDias(hj, it.due); if (i > 7) return;
     if (i === 0) pendHoje++;
     linhas.push({ i, h: `<div class="home-row"><span class="when ${i < 0 ? 'late' : ''}">${i < 0 ? 'Atrasada ' + dataCurta(it.due) : i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : dataCurta(it.due)}</span><span class="ev-dot" style="background:var(--muted);margin-top:0.35rem"></span><span class="click" onclick="abrirNota(${n.id})"><span class="t">${esc(it.text)}</span><span class="meta">Tarefa · ${esc(n.title || 'Sem título')}</span></span></div>` });
   }));
   linhas.sort((a, b) => a.i - b.i);
-  document.getElementById('home-agenda').innerHTML = linhas.length ? linhas.slice(0, 12).map(x => x.h).join('') : '<div class="home-empty">Nenhum lembrete para os próximos dias.</div>';
+  document.getElementById('home-agenda').innerHTML = linhas.length ? linhas.slice(0, 12).map(x => x.h).join('') : '<div class="home-empty">Nada marcado para os próximos 7 dias.</div>';
 
   const imp = [];
   notasVida().forEach(n => n.items.forEach(it => { if (!it.done && (it.hi || n.important)) imp.push({ n, it }); }));
@@ -2472,6 +2543,7 @@ function habMudarMes(delta) {
   renderHab();
 }
 
+let habCalAberto = false; // calendário de treinos recolhido por padrão (repete o da academia)
 function renderHab() {
   const agora = new Date(), hj = hoje(), dh = habDia(hj);
   const sel = habSel || hj, ds = habDia(sel);
@@ -2504,7 +2576,7 @@ function renderHab() {
   }
 
   document.getElementById('hab-root').innerHTML = `
-    <div class="home-grid">
+    <div class="home-grid" style="margin-top:1.25rem;">
       <div class="home-card">
         <div class="home-title">Tarefas de hoje · ${dataCurta(hj)}</div>
         ${listaTar}
@@ -2526,7 +2598,8 @@ function renderHab() {
         ${bloco('Semana', habRes(semana))}
         ${bloco('Mês', habRes(mes))}
       </div>
-      <div class="home-card" style="grid-column:1 / -1;">
+      <details class="mais-graficos" id="hab-cal-det" style="grid-column:1 / -1;margin:0;" ${habCalAberto ? 'open' : ''} ontoggle="habCalAberto = this.open"><summary>Ver ou registrar treinos de outros dias</summary>
+      <div class="home-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
           <button class="btn-ghost" onclick="habMudarMes(-1)" aria-label="Mês anterior">‹</button>
           <b style="font-family:'Playfair Display',serif;font-weight:normal;text-transform:capitalize;">${HAB_MESES[habCal.m]} ${habCal.y}</b>
@@ -2534,7 +2607,7 @@ function renderHab() {
         </div>
         <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0.35rem;">${cel}</div>
         <div class="home-snippet" style="margin-top:0.8rem;">Toque em um dia para ver ou registrar o treino dele. O ✓ indica que houve treino.</div>
-      </div>
+      </div></details>
     </div>`;
 }
 
@@ -2720,7 +2793,7 @@ function renderTudo() {
   setHeader(`Gestão pessoal · ${ano}`, 'Minhas <em>Finanças</em>');
   if (aba === 'financas') renderVisaoGeral();
   if (aba === 'caixa') renderCaixa();
-  if (aba === 'lancamentos') renderTabela();
+  if (aba === 'lancamentos') { renderBancos(); renderTabela(); }
   if (aba === 'assinaturas') renderAssinaturas();
   if (aba === 'ir') renderIR();
   if (aba === 'orcamento') renderOrcamento();
@@ -3183,7 +3256,9 @@ function renderResumoIA() {
   const el = document.getElementById('home-ia'); if (!el) return;
   const lista = insights();
   const nivel = ['', 'ruim', 'atencao', 'info', 'bom'];
-  el.innerHTML = lista.length ? lista.slice(0, 8).map(x => `<div class="ia-row ia-${nivel[x.n]}"><span class="ia-dot" aria-hidden="true"></span><span class="ia-txt">${x.t}</span>${x.aba ? `<button class="btn-ghost ia-btn" onclick="abrirAba('${x.aba}')">Ver</button>` : ''}</div>`).join('')
+  const linha = x => `<div class="ia-row ia-${nivel[x.n]}"><span class="ia-dot" aria-hidden="true"></span><span class="ia-txt">${x.t}</span>${x.aba ? `<button class="btn-ghost ia-btn" onclick="abrirAba('${x.aba}')">Ver</button>` : ''}</div>`;
+  // Só os 3 avisos mais importantes à vista; o resto fica recolhido.
+  el.innerHTML = lista.length ? lista.slice(0, 3).map(linha).join('') + (lista.length > 3 ? `<details class="mais-graficos" style="margin:0.4rem 0 0;"><summary>Ver mais ${lista.length - 3} ${lista.length - 3 === 1 ? 'aviso' : 'avisos'}</summary>${lista.slice(3, 10).map(linha).join('')}</details>` : '')
     : '<div class="home-empty">Cadastre lançamentos, contas e o saldo do Caixa para receber análises automáticas aqui.</div>';
 }
 
@@ -3388,7 +3463,13 @@ function renderBancos() {
       ${visto ? '' : `<span class="bx-cat-wrap"><select id="bx-cat-${esc(t.id)}" class="bx-cat" aria-label="Categoria">${cats.map(c => `<option ${c === s.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><label class="bx-casal" title="Foi no cartão compartilhado com o casal"><input type="checkbox" id="bx-casal-${esc(t.id)}" ${s.casal ? 'checked' : ''} /> casal</label></span>`}
       <b class="money bx-val" style="color:${s.tipo === 'entrada' ? 'var(--success)' : 'inherit'}">${s.tipo === 'entrada' ? '+' : '−'}${fmtBRL(Math.abs(t.valor))}</b></div>`;
   }).join('');
-  root.innerHTML = `<div class="home-grid">
+  const movs = `${BANCO ? `<div class="home-card" style="grid-column:1/-1;"><div class="orc-topo"><div class="home-title" style="margin:0;">Movimentos ${bancoMostrar === 'novas' ? `para revisar (${pend.length})` : 'dos últimos 120 dias'}</div>
+      <select class="pill-select" onchange="setBancoMostrar(this.value)" aria-label="Quais movimentos"><option value="novas" ${bancoMostrar === 'novas' ? 'selected' : ''}>Só os novos</option><option value="todas" ${bancoMostrar === 'todas' ? 'selected' : ''}>Todos</option></select></div>
+      <div class="home-snippet" style="margin:0.6rem 0;">Confira a categoria e importe para as Finanças. Pagamentos de fatura e Pix entre contas suas são ignorados sozinhos, para não contar o mesmo gasto duas vezes. Se alguém te devolveu parte de um gasto (ex.: metade do sorvete), escolha a categoria do gasto: o valor abate esse gasto em vez de virar renda.</div>
+      ${pend.length ? `<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.6rem;"><button class="btn-primary" onclick="importarMarcadas(false)">Importar marcados</button><button class="btn-ghost" onclick="importarMarcadas(true)">Ignorar marcados</button><button class="btn-ghost" onclick="marcarTodas(true)">Marcar todos</button><button class="btn-ghost" onclick="marcarTodas(false)">Desmarcar</button></div>` : ''}
+      ${linhas || '<div class="home-empty">Nada novo para revisar. Tudo em dia!</div>'}</div>` : ''}`;
+  // Movimentos para revisar ficam no topo dos Lançamentos; conexões e saldos ficam recolhidos (os saldos já aparecem no Caixa).
+  root.innerHTML = `${movs}<details class="mais-graficos" ${conectado ? '' : 'open'} style="margin-top:${BANCO ? '1rem' : '0'};"><summary>${conectado ? `Bancos conectados (${BANCO_ITENS.length}) · contas e cartões` : 'Conectar banco'}</summary><div class="home-grid">
     <div class="home-card" style="grid-column:1/-1;"><div class="orc-topo"><div class="home-title" style="margin:0;">Bancos conectados</div>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;"><button class="btn-primary" onclick="conectarBanco()" ${bancoOcupado ? 'disabled' : ''}>${conectado ? 'Conectar outro banco' : 'Conectar banco'}</button>${conectado ? `<button class="btn-ghost" onclick="atualizarBancos()" ${bancoOcupado ? 'disabled' : ''}>${bancoOcupado ? 'Atualizando…' : 'Atualizar agora'}</button>` : ''}</div></div>
       <div class="home-snippet" style="margin:0.6rem 0;">${conectado ? `Os bancos atualizam sozinhos uma vez por dia. ${quando ? 'Última busca: ' + quando + '.' : ''}` : 'Conecte pelo MeuPluggy (Open Finance oficial): na janela que abrir, escolha <b>MeuPluggy</b> e autorize. Repita uma vez para cada banco. Seus dados ficam só no seu painel.'}</div>
@@ -3396,12 +3477,7 @@ function renderBancos() {
       <details style="margin-top:0.8rem;"><summary style="cursor:pointer;font-size:0.85rem;color:var(--gold);">Conectou pelo site da Pluggy? Cole o ID do item</summary>
         <div class="form-row" style="grid-template-columns:1fr auto;align-items:end;margin-top:0.6rem;"><div class="field"><label for="bx-item">ID do item (um ou vários)</label><input type="text" id="bx-item" placeholder="ex.: 1a2b3c4d-5e6f-..." autocomplete="off" /></div><div class="field"><button class="btn-ghost" onclick="addItemManual()" ${bancoOcupado ? 'disabled' : ''}>Adicionar</button></div></div></details></div>
     ${blocoContas}${blocoCartoes}
-    ${BANCO ? `<div class="home-card" style="grid-column:1/-1;"><div class="orc-topo"><div class="home-title" style="margin:0;">Movimentos ${bancoMostrar === 'novas' ? `para revisar (${pend.length})` : 'dos últimos 120 dias'}</div>
-      <select class="pill-select" onchange="setBancoMostrar(this.value)" aria-label="Quais movimentos"><option value="novas" ${bancoMostrar === 'novas' ? 'selected' : ''}>Só os novos</option><option value="todas" ${bancoMostrar === 'todas' ? 'selected' : ''}>Todos</option></select></div>
-      <div class="home-snippet" style="margin:0.6rem 0;">Confira a categoria e importe para as Finanças. Pagamentos de fatura e Pix entre contas suas são ignorados sozinhos, para não contar o mesmo gasto duas vezes. Se alguém te devolveu parte de um gasto (ex.: metade do sorvete), escolha a categoria do gasto: o valor abate esse gasto em vez de virar renda.</div>
-      ${pend.length ? `<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.6rem;"><button class="btn-primary" onclick="importarMarcadas(false)">Importar marcados</button><button class="btn-ghost" onclick="importarMarcadas(true)">Ignorar marcados</button><button class="btn-ghost" onclick="marcarTodas(true)">Marcar todos</button><button class="btn-ghost" onclick="marcarTodas(false)">Desmarcar</button></div>` : ''}
-      ${linhas || '<div class="home-empty">Nada novo para revisar. Tudo em dia!</div>'}</div>` : ''}
-  </div>`;
+  </div></details>`;
 }
 
 // ═══════════════════════════════════════════════
