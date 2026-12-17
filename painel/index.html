@@ -521,60 +521,74 @@ footer a { color: var(--gold); text-decoration: none; }
 }
 .mais-graficos { margin-bottom: 1.5rem; }
 .mais-graficos > summary { cursor: pointer; font-size: 0.85rem; color: var(--gold); padding: 0.3rem 0 0.9rem; }
-/* ═══ MENU LATERAL (claro) E CABEÇALHO COMPACTO ═══ */
-.mob-bar, .side-bg { display: none; }
-body { padding-left: 232px; }
-.topbar { position: fixed; top: 0; left: 0; bottom: 0; width: 232px; z-index: 200; background: #fff; border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; }
+/* ═══ MENU LATERAL E BARRA DE DESTAQUE ═══ */
+:root { --side-w: 240px; --grad: linear-gradient(115deg, #b8325f 0%, #d4547a 45%, #ec8fab 100%); }
+.mob-menu, .side-bg { display: none; }
+body { padding-left: var(--side-w); }
+.topbar { position: fixed; top: 0; left: 0; bottom: 0; width: var(--side-w); z-index: 200; background: linear-gradient(180deg, #ffffff 0%, #fff6f9 55%, #fdeaf1 100%); border-right: 1px solid #f7d3de; display: flex; flex-direction: column; overflow-y: auto; }
 .topbar nav { display: contents; }
-.topbar .nav-logo { order: 0; padding: 1.5rem 1.5rem 1.1rem; font-size: 1.3rem; color: var(--gold); }
-.topbar .tabs-nav { order: 1; display: flex; flex-direction: column; background: none; border: none; padding: 0 0.75rem; overflow: visible; gap: 1px; }
-.topbar .tab-btn, .topbar .grupo-btn { text-align: left; text-transform: none; letter-spacing: 0.01em; font-size: 0.92rem; color: #5a3a4a; padding: 0.55rem 0.85rem; border: none; border-radius: 8px; white-space: normal; }
-.topbar .tab-btn:hover:not(.active), .topbar .grupo-btn:hover:not(.active) { background: var(--bg); color: var(--text); }
-.topbar .tab-btn.active { background: var(--card); color: var(--gold); font-weight: 500; }
+.topbar .side-perfil { order: 0; display: flex; align-items: center; gap: 0.75rem; margin: 1.2rem 0.9rem 1rem; padding: 0.7rem; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(120,40,70,0.06), 0 8px 20px -14px rgba(180,50,95,0.45); text-decoration: none; }
+.side-foto { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; object-position: center 20%; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ec8fab; flex-shrink: 0; }
+.side-perfil b { display: block; font-family: 'Playfair Display', serif; font-weight: 400; font-size: 1.05rem; color: var(--text); letter-spacing: 0.01em; line-height: 1.2; }
+.side-perfil small { display: block; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-top: 0.15rem; }
+.topbar .tabs-nav { order: 1; display: flex; flex-direction: column; background: none; border: none; padding: 0 0.8rem; overflow: visible; gap: 2px; }
+.topbar .tab-btn, .topbar .grupo-btn { display: flex; align-items: center; gap: 0.7rem; text-align: left; text-transform: none; letter-spacing: 0.01em; font-size: 0.92rem; color: #5a3a4a; padding: 0.6rem 0.85rem; border: none; border-radius: 10px; white-space: normal; transition: background 0.15s, color 0.15s; }
+.ico { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+.topbar .tab-btn:hover:not(.active), .topbar .grupo-btn:hover:not(.active) { background: #fde8ef; color: var(--text); }
+.topbar .tab-btn.active { background: var(--grad); color: #fff; font-weight: 500; box-shadow: 0 6px 14px -8px rgba(184,50,95,0.8); }
+.topbar .tab-btn.active .ico { opacity: 1; }
 .topbar .grupo-btn.active { color: var(--gold); font-weight: 500; }
-.topbar .tabs-nav.subnav { order: 0; display: none; padding: 0.1rem 0 0.4rem 0.7rem; margin-left: 1.05rem; border-left: 1px solid var(--border); }
+.topbar .tabs-nav.subnav { order: 0; display: none; padding: 0.15rem 0 0.4rem 0.6rem; margin-left: 1.45rem; border-left: 2px solid #f7cfdc; gap: 0; }
 .topbar .tabs-nav.subnav.show { display: flex; }
-.topbar .subnav .tab-btn { font-size: 0.85rem; padding: 0.35rem 0.7rem; color: var(--muted); }
-.topbar .subnav .tab-btn.active { background: none; color: var(--gold); }
-.topbar .nav-right { order: 2; margin-top: auto; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0.1rem; padding: 1rem 0.75rem 1.3rem; border-top: 1px solid var(--border); }
+.topbar .subnav .tab-btn { font-size: 0.85rem; padding: 0.35rem 0.7rem; color: var(--muted); border-radius: 8px; }
+.topbar .subnav .tab-btn.active { background: #fde3ec; color: #b8325f; box-shadow: none; }
+.topbar .nav-right { order: 2; margin-top: auto; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0.1rem; padding: 0.9rem 0.8rem 1.2rem; border-top: 1px solid #f7d3de; }
 .topbar .nav-back { display: block; color: var(--muted); font-size: 0.84rem; letter-spacing: 0.01em; text-transform: none; text-align: left; padding: 0.4rem 0.85rem; border-radius: 8px; }
-.topbar .nav-back:hover { background: var(--bg); color: var(--text); }
+.topbar .nav-back:hover { background: #fde8ef; color: var(--text); }
 .topbar .nav-gear { font-size: 0.84rem !important; line-height: inherit; }
 .topbar .nav-gear::after { content: ' Configurações'; }
 .topbar .save-status { color: var(--muted); padding: 0.3rem 0.85rem; }
-.topbar .year-select { color: var(--text); border-color: var(--border); margin: 0.2rem 0.85rem 0.4rem; align-self: flex-start; }
-.page-header { background: transparent; border-bottom: none; padding: 2rem 3rem 0; max-width: 1200px; margin: 0 auto; }
+/* barra colorida no topo, com o título da aba */
+.page-header { position: sticky; top: 0; z-index: 120; display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem 1.2rem; max-width: none; margin: 0; padding: 1rem 3rem; background: var(--grad); border-bottom: none; color: #fff; box-shadow: 0 6px 20px -14px rgba(150,30,70,0.7); }
+.ph-txt { flex: 1; min-width: 0; }
 .page-label { display: none; }
-.page-title { font-size: 1.75rem; }
-.page-sub { margin-top: 0.2rem; }
-.main { padding-top: 1.4rem; }
+.page-title { font-size: 1.55rem; color: #fff; line-height: 1.15; }
+.page-title em { color: #ffe3ec; }
+.page-header .page-sub { color: rgba(255,255,255,0.88); font-size: 0.84rem; margin-top: 0.15rem; }
+.ph-acoes { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.page-header .year-select { color: #fff; border-color: rgba(255,255,255,0.55); background: rgba(255,255,255,0.12); }
+.ph-btn { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.55); border-radius: 99px; padding: 0.32rem 0.9rem; font-family: inherit; font-size: 0.78rem; cursor: pointer; }
+.ph-btn:hover { background: rgba(255,255,255,0.28); }
+#vida-bar { flex-basis: 100%; }
+#vida-bar .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.5); padding-top: 0.3rem; padding-bottom: 0.3rem; font-size: 0.72rem; }
+#vida-bar .btn-ghost.active, #vida-bar .btn-ghost[aria-pressed="true"] { background: #fff; color: #b8325f; border-color: #fff; }
+.main { padding-top: 1.6rem; }
+.pages-list { top: 7rem; }
 @media (max-width: 900px) {
   body { padding-left: 0; }
-  .mob-bar { display: flex; position: sticky; top: 0; z-index: 150; align-items: center; gap: 0.8rem; padding: 0.65rem 1rem; background: #fff; border-bottom: 1px solid var(--border); }
-  .mob-bar .nav-logo { color: var(--gold); font-size: 1.1rem; }
-  .mob-menu { background: none; border: none; font-size: 1.35rem; line-height: 1; color: var(--text); cursor: pointer; padding: 0.2rem 0.3rem; }
-  .mob-aba { margin-left: auto; font-size: 0.82rem; color: var(--muted); }
-  .topbar { width: 260px; transform: translateX(-100%); transition: transform 0.2s ease; }
+  .mob-menu { display: block; background: none; border: none; font-size: 1.4rem; line-height: 1; color: #fff; cursor: pointer; padding: 0.2rem 0.3rem; margin-left: -0.3rem; }
+  .topbar { width: 270px; transform: translateX(-100%); transition: transform 0.2s ease; }
   body.menu-aberto .topbar { transform: none; box-shadow: 0 0 40px -10px rgba(60,10,35,0.35); }
   body.menu-aberto .side-bg { display: block; position: fixed; inset: 0; background: rgba(40,10,25,0.35); z-index: 190; }
-  .topbar .nav-right, .topbar .tabs-nav { padding-left: 0.75rem; padding-right: 0.75rem; }
-  .page-header { padding: 1.2rem 1rem 0; }
-  .page-title { font-size: 1.45rem; }
+  .page-header { padding: 0.75rem 1rem; gap: 0.5rem 0.8rem; }
+  .page-title { font-size: 1.25rem; }
+  .page-header .page-sub { font-size: 0.75rem; }
+  .page-header { align-items: flex-start; }
+  .ph-txt { flex: 1 1 0; }
+  .ph-acoes { flex-direction: column; align-items: flex-end; gap: 0.3rem; padding-top: 0.15rem; }
+  .ph-btn { padding: 0.25rem 0.65rem; font-size: 0.7rem; white-space: nowrap; }
   .main { padding-top: 1rem; }
 }
 </style>
 </head>
 <body>
 
-<div class="mob-bar"><button type="button" class="mob-menu" onclick="menuLateral()" aria-label="Abrir menu">☰</button><a href="/" class="nav-logo">J. Mota</a><span class="mob-aba" id="mob-aba"></span></div>
 <div class="side-bg" onclick="menuLateral(false)"></div>
 <header class="topbar">
 <nav>
-  <a href="/" class="nav-logo">J. Mota</a>
+  <a href="/" class="nav-logo side-perfil"><img src="/julia.jpg" alt="" class="side-foto" /><span><b>Júlia Mota</b><small>meu painel</small></span></a>
   <div class="nav-right">
     <span class="save-status" id="save-status"><span class="save-dot"></span><span id="save-label">Carregando…</span></span>
-    <select class="year-select" id="year-select" onchange="setAno(this.value)" aria-label="Ano"></select>
-    <button type="button" class="nav-back nav-btn" id="btn-priv-global" onclick="togglePriv()">Ocultar valores</button>
     <button type="button" class="nav-back nav-btn nav-gear" onclick="abrirAba('dados')" title="Configurações e dados" aria-label="Configurações e dados">⚙</button>
     <a href="/" class="nav-back">← Portfólio</a>
     <button type="button" class="nav-back nav-btn" onclick="sairDoPainel()">Sair</button>
@@ -582,8 +596,8 @@ body { padding-left: 232px; }
 </nav>
 
 <div class="tabs-nav">
-  <button class="tab-btn active" data-tab="visao-geral">Visão Geral</button>
-  <button class="grupo-btn" data-grupo="financas">Minhas Finanças</button>
+  <button class="tab-btn active" data-tab="visao-geral"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Visão Geral</button>
+  <button class="grupo-btn" data-grupo="financas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/></svg><span>Minhas Finanças</span></button>
   <div class="tabs-nav subnav" id="subnav">
     <button class="tab-btn" data-tab="financas">Resumo</button>
     <button class="tab-btn" data-tab="caixa">Caixa e contas</button>
@@ -593,20 +607,28 @@ body { padding-left: 232px; }
     <button class="tab-btn" data-tab="ir">Imposto de Renda</button>
     <button class="tab-btn" data-tab="bancos">Bancos</button>
   </div>
-  <button class="tab-btn" data-tab="anotacoes">Anotações</button>
-  <button class="tab-btn" data-tab="calendario">Calendário</button>
-  <button class="tab-btn" data-tab="marmitas">Marmitas</button>
-  <button class="tab-btn" data-tab="treinos">Treinos</button>
-  <button class="tab-btn" data-tab="guarda-roupa">Guarda-roupa</button>
-  <button class="tab-btn" data-tab="curriculos">Currículos</button>
+  <button class="tab-btn" data-tab="anotacoes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Anotações</button>
+  <button class="tab-btn" data-tab="calendario"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
+  <button class="tab-btn" data-tab="marmitas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7c0-1.5 1-2 1-3.5M14 7c0-1.5 1-2 1-3.5"/></svg>Marmitas</button>
+  <button class="tab-btn" data-tab="treinos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Treinos</button>
+  <button class="tab-btn" data-tab="guarda-roupa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a2 2 0 1 1 2 2l-2 1.5"/><path d="M12 8.5L3 15h18z"/></svg>Guarda-roupa</button>
+  <button class="tab-btn" data-tab="curriculos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>Currículos</button>
 </div>
 </header>
 
 <div class="page-header">
+  <button type="button" class="mob-menu" onclick="menuLateral()" aria-label="Abrir menu">☰</button>
+  <div class="ph-txt">
   <div class="page-label" id="page-label">Gestão pessoal</div>
   <h1 class="page-title">Controle <em>Financeiro</em></h1>
   <p class="page-sub" id="header-sub">Carregando dados…</p>
-  <div id="vida-bar" style="display:none;gap:0.5rem;margin-top:0.8rem;flex-wrap:wrap;"><button class="btn-ghost" data-v="tudo" onclick="setVida('tudo')">Tudo</button><button class="btn-ghost" data-v="pessoal" onclick="setVida('pessoal')">Pessoal</button><button class="btn-ghost" data-v="trabalho" onclick="setVida('trabalho')">Trabalho</button></div>
+  </div>
+  <div class="ph-acoes">
+  <span class="mob-aba" id="mob-aba" hidden></span>
+  <select class="year-select" id="year-select" onchange="setAno(this.value)" aria-label="Ano"></select>
+  <button type="button" class="ph-btn" id="btn-priv-global" onclick="togglePriv()">Ocultar valores</button>
+  </div>
+  <div id="vida-bar" style="display:none;gap:0.5rem;flex-wrap:wrap;"><button class="btn-ghost" data-v="tudo" onclick="setVida('tudo')">Tudo</button><button class="btn-ghost" data-v="pessoal" onclick="setVida('pessoal')">Pessoal</button><button class="btn-ghost" data-v="trabalho" onclick="setVida('trabalho')">Trabalho</button></div>
 </div>
 
 <div class="main">
@@ -2683,7 +2705,7 @@ function renderTudo() {
   document.getElementById('year-select').style.display = financas ? '' : 'none';
   document.body.classList.toggle('fin', financas);
   const vb = document.getElementById('vida-bar'); vb.style.display = ['visao-geral', 'calendario'].includes(aba) ? 'flex' : 'none';
-  vb.querySelectorAll('button').forEach(b => { const on = b.dataset.v === vida; b.style.color = on ? 'var(--gold)' : ''; b.style.borderColor = on ? 'var(--gold)' : ''; });
+  vb.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === vida));
   if (aba === 'anotacoes') { setHeader('Anotações', 'Minhas <em>Notas</em>'); renderNotas(); return; }
   if (aba === 'calendario') { setHeader('Agenda', 'Meu <em>Calendário</em>'); renderCalendario(); return; }
   if (aba === 'dados') { setHeader('Configurações', 'Dados e <em>ajustes</em>'); renderConfig(); return; }
