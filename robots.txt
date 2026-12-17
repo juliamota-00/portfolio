@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /painel/
+Disallow: /entrar/
+Disallow: /api/
+
+Sitemap: https://juliamota.vercel.app/sitemap.xml
