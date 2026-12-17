@@ -519,6 +519,8 @@ footer a { color: var(--gold); text-decoration: none; }
   .page-editor .postit { padding: 1.2rem 1.1rem; min-height: 50vh; }
   .page-editor .postit-title { font-size: 1.35rem; }
 }
+.mais-graficos { margin-bottom: 1.5rem; }
+.mais-graficos > summary { cursor: pointer; font-size: 0.85rem; color: var(--gold); padding: 0.3rem 0 0.9rem; }
 /* ═══ MENU LATERAL (claro) E CABEÇALHO COMPACTO ═══ */
 .mob-bar, .side-bg { display: none; }
 body { padding-left: 232px; }
@@ -659,9 +661,14 @@ body { padding-left: 232px; }
     <div class="charts-grid">
       <div class="chart-card"><div class="chart-title">Renda vs despesas por mês</div><div class="chart-canvas-wrap"><canvas id="chart-monthly"></canvas></div></div>
       <div class="chart-card"><div class="chart-title">Despesas por categoria</div><div class="chart-canvas-wrap"><canvas id="chart-cat"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Saldo acumulado no ano</div><div class="chart-canvas-wrap"><canvas id="chart-balance"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Fixos vs variáveis</div><div class="chart-canvas-wrap"><canvas id="chart-fixvar"></canvas></div></div>
     </div>
+    <details class="mais-graficos">
+      <summary>Ver mais gráficos (saldo acumulado, fixos vs variáveis)</summary>
+      <div class="charts-grid">
+        <div class="chart-card"><div class="chart-title">Saldo acumulado no ano</div><div class="chart-canvas-wrap"><canvas id="chart-balance"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Fixos vs variáveis</div><div class="chart-canvas-wrap"><canvas id="chart-fixvar"></canvas></div></div>
+      </div>
+    </details>
     <div class="insights"><div class="insights-title">Resumo do período</div><div class="insight-text" id="vg-insight">—</div></div>
   </div>
 
