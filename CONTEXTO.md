@@ -55,7 +55,9 @@ Visão Geral (resumo inteligente, agenda, tarefas, pomodoro) · Finanças: Resum
 ## Pendências e ideias
 - Strava: criar app em strava.com/settings/api (callback domain `juliamota.vercel.app`), pôr as variáveis na Vercel e fazer Redeploy.
 - Reconectar Nubank e Itaú no MeuPluggy marcando **cartão de crédito** (só o cartão Santander veio).
-- Atualizar a LHV para "10/2026 – 11/2026" e incluir a Comexport quando começar.
+- Feito: LHV 10/2026 – 11/2026; Comexport (Analista Fiscal Pleno, Área de Parametrização, desde 11/2026) no topo da trajetória.
+- Feito: site preparado para o Google (título "Contadora em São Paulo", dados estruturados Person/ProfilePage no `<head>`, `robots.txt`, `sitemap.xml`), faixa "Reforma tributária · o que eu faço" na home, benefícios fiscais em /operacoes/#beneficios, paleta azul-marinho nas páginas públicas e foto nova.
+- Falta: cadastrar o site no Google Search Console (precisa da conta Google da Júlia) e alinhar LinkedIn/Instagram com o mesmo texto e foto.
 - Feito: código da Central ADM/Financeiro guardado no repositório privado `juliamota-00/central-adm` (sem chaves e sem o migracao.sql com dados da LHV; e-mails trocados por modelos). Instruções de instalação no LEIAME.md de lá.
 - Feito: página /operacoes/ (importação direta, conta e ordem, encomenda, comparativo e reforma na importação) e guia de estudo em estudos/guia-de-bolso-importacao.pdf (não linkado no site). Painel: Anotações › Folhas (página A4 editável, marca-texto, imprimir); modelo pronto "Guia de bolso · importação" em painel/modelos/.
 - Feito: página /reforma/ (cronograma, impactos e notícias automáticas via /api/noticias, Google Notícias com cache de 6 h); reforma tributária no topo das competências e no CV.
