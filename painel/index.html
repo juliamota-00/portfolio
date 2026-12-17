@@ -14,7 +14,7 @@
 <script src="/painel/curriculo.js"></script>
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/painel/manifest.webmanifest">
-<meta name="theme-color" content="#1a1216">
+<meta name="theme-color" content="#fff5f8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -519,10 +519,53 @@ footer a { color: var(--gold); text-decoration: none; }
   .page-editor .postit { padding: 1.2rem 1.1rem; min-height: 50vh; }
   .page-editor .postit-title { font-size: 1.35rem; }
 }
+/* ═══ MENU LATERAL (claro) E CABEÇALHO COMPACTO ═══ */
+.mob-bar, .side-bg { display: none; }
+body { padding-left: 232px; }
+.topbar { position: fixed; top: 0; left: 0; bottom: 0; width: 232px; z-index: 200; background: #fff; border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; }
+.topbar nav { display: contents; }
+.topbar .nav-logo { order: 0; padding: 1.5rem 1.5rem 1.1rem; font-size: 1.3rem; color: var(--gold); }
+.topbar .tabs-nav { order: 1; display: flex; flex-direction: column; background: none; border: none; padding: 0 0.75rem; overflow: visible; gap: 1px; }
+.topbar .tab-btn, .topbar .grupo-btn { text-align: left; text-transform: none; letter-spacing: 0.01em; font-size: 0.92rem; color: #5a3a4a; padding: 0.55rem 0.85rem; border: none; border-radius: 8px; white-space: normal; }
+.topbar .tab-btn:hover:not(.active), .topbar .grupo-btn:hover:not(.active) { background: var(--bg); color: var(--text); }
+.topbar .tab-btn.active { background: var(--card); color: var(--gold); font-weight: 500; }
+.topbar .grupo-btn.active { color: var(--gold); font-weight: 500; }
+.topbar .tabs-nav.subnav { order: 0; display: none; padding: 0.1rem 0 0.4rem 0.7rem; margin-left: 1.05rem; border-left: 1px solid var(--border); }
+.topbar .tabs-nav.subnav.show { display: flex; }
+.topbar .subnav .tab-btn { font-size: 0.85rem; padding: 0.35rem 0.7rem; color: var(--muted); }
+.topbar .subnav .tab-btn.active { background: none; color: var(--gold); }
+.topbar .nav-right { order: 2; margin-top: auto; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0.1rem; padding: 1rem 0.75rem 1.3rem; border-top: 1px solid var(--border); }
+.topbar .nav-back { display: block; color: var(--muted); font-size: 0.84rem; letter-spacing: 0.01em; text-transform: none; text-align: left; padding: 0.4rem 0.85rem; border-radius: 8px; }
+.topbar .nav-back:hover { background: var(--bg); color: var(--text); }
+.topbar .nav-gear { font-size: 0.84rem !important; line-height: inherit; }
+.topbar .nav-gear::after { content: ' Configurações'; }
+.topbar .save-status { color: var(--muted); padding: 0.3rem 0.85rem; }
+.topbar .year-select { color: var(--text); border-color: var(--border); margin: 0.2rem 0.85rem 0.4rem; align-self: flex-start; }
+.page-header { background: transparent; border-bottom: none; padding: 2rem 3rem 0; max-width: 1200px; margin: 0 auto; }
+.page-label { display: none; }
+.page-title { font-size: 1.75rem; }
+.page-sub { margin-top: 0.2rem; }
+.main { padding-top: 1.4rem; }
+@media (max-width: 900px) {
+  body { padding-left: 0; }
+  .mob-bar { display: flex; position: sticky; top: 0; z-index: 150; align-items: center; gap: 0.8rem; padding: 0.65rem 1rem; background: #fff; border-bottom: 1px solid var(--border); }
+  .mob-bar .nav-logo { color: var(--gold); font-size: 1.1rem; }
+  .mob-menu { background: none; border: none; font-size: 1.35rem; line-height: 1; color: var(--text); cursor: pointer; padding: 0.2rem 0.3rem; }
+  .mob-aba { margin-left: auto; font-size: 0.82rem; color: var(--muted); }
+  .topbar { width: 260px; transform: translateX(-100%); transition: transform 0.2s ease; }
+  body.menu-aberto .topbar { transform: none; box-shadow: 0 0 40px -10px rgba(60,10,35,0.35); }
+  body.menu-aberto .side-bg { display: block; position: fixed; inset: 0; background: rgba(40,10,25,0.35); z-index: 190; }
+  .topbar .nav-right, .topbar .tabs-nav { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .page-header { padding: 1.2rem 1rem 0; }
+  .page-title { font-size: 1.45rem; }
+  .main { padding-top: 1rem; }
+}
 </style>
 </head>
 <body>
 
+<div class="mob-bar"><button type="button" class="mob-menu" onclick="menuLateral()" aria-label="Abrir menu">☰</button><a href="/" class="nav-logo">J. Mota</a><span class="mob-aba" id="mob-aba"></span></div>
+<div class="side-bg" onclick="menuLateral(false)"></div>
 <header class="topbar">
 <nav>
   <a href="/" class="nav-logo">J. Mota</a>
@@ -539,21 +582,21 @@ footer a { color: var(--gold); text-decoration: none; }
 <div class="tabs-nav">
   <button class="tab-btn active" data-tab="visao-geral">Visão Geral</button>
   <button class="grupo-btn" data-grupo="financas">Minhas Finanças</button>
+  <div class="tabs-nav subnav" id="subnav">
+    <button class="tab-btn" data-tab="financas">Resumo</button>
+    <button class="tab-btn" data-tab="caixa">Caixa e contas</button>
+    <button class="tab-btn" data-tab="lancamentos">Lançamentos</button>
+    <button class="tab-btn" data-tab="orcamento">Orçamento</button>
+    <button class="tab-btn" data-tab="assinaturas">Assinaturas</button>
+    <button class="tab-btn" data-tab="ir">Imposto de Renda</button>
+    <button class="tab-btn" data-tab="bancos">Bancos</button>
+  </div>
   <button class="tab-btn" data-tab="anotacoes">Anotações</button>
   <button class="tab-btn" data-tab="calendario">Calendário</button>
   <button class="tab-btn" data-tab="marmitas">Marmitas</button>
   <button class="tab-btn" data-tab="treinos">Treinos</button>
   <button class="tab-btn" data-tab="guarda-roupa">Guarda-roupa</button>
   <button class="tab-btn" data-tab="curriculos">Currículos</button>
-</div>
-<div class="tabs-nav subnav" id="subnav">
-  <button class="tab-btn" data-tab="financas">Resumo</button>
-  <button class="tab-btn" data-tab="caixa">Caixa e contas</button>
-  <button class="tab-btn" data-tab="lancamentos">Lançamentos</button>
-  <button class="tab-btn" data-tab="orcamento">Orçamento</button>
-  <button class="tab-btn" data-tab="assinaturas">Assinaturas</button>
-  <button class="tab-btn" data-tab="ir">Imposto de Renda</button>
-  <button class="tab-btn" data-tab="bancos">Bancos</button>
 </div>
 </header>
 
@@ -1195,8 +1238,12 @@ const FIN_TABS = ['financas', 'caixa', 'lancamentos', 'orcamento', 'assinaturas'
 let abaAtual = 'visao-geral';
 let ultimaFin = 'financas';
 let homePriv = window.DEMO ? false : (() => { try { return localStorage.getItem('jm-priv') !== '0'; } catch (e) { return true; } })();
+function menuLateral(abrir) { document.body.classList.toggle('menu-aberto', abrir === undefined ? !document.body.classList.contains('menu-aberto') : abrir); }
 function abrirAba(tab) {
   const fin = FIN_TABS.includes(tab); if (fin) ultimaFin = tab;
+  menuLateral(false);
+  const lb = document.querySelector(`.tab-btn[data-tab="${tab}"]`), ma = document.getElementById('mob-aba');
+  if (ma) ma.textContent = tab === 'dados' ? 'Configurações' : lb ? (fin ? 'Finanças · ' : '') + lb.textContent : '';
   abaAtual = tab;
   document.querySelectorAll('.tab-content').forEach(t => t.classList.toggle('active', t.id === 'tab-' + tab));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -2609,7 +2656,7 @@ function setHeader(label, titulo) {
 function renderTudo() {
   const aba = abaAtual;
   const financas = FIN_TABS.includes(aba);
-  document.getElementById('year-select').style.visibility = financas ? '' : 'hidden';
+  document.getElementById('year-select').style.display = financas ? '' : 'none';
   document.body.classList.toggle('fin', financas);
   const vb = document.getElementById('vida-bar'); vb.style.display = ['visao-geral', 'calendario'].includes(aba) ? 'flex' : 'none';
   vb.querySelectorAll('button').forEach(b => { const on = b.dataset.v === vida; b.style.color = on ? 'var(--gold)' : ''; b.style.borderColor = on ? 'var(--gold)' : ''; });
