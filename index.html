@@ -116,13 +116,48 @@ footer{padding:24px;background:#241e20;color:#b9a9ae;font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 footer a{color:#e3b3c1}
 @media (max-width:560px){section{padding:56px 20px}.hero .foto{order:-1;justify-content:flex-start}.hero img{width:150px}}
+.mock{flex:1 1 440px;min-width:0;margin:0;background:#fcf9f9;border:1px solid #ecdde2;border-radius:16px;overflow:hidden;color:#2e2629;font-size:12px;box-shadow:0 24px 48px -30px rgba(156,61,91,.55)}
+.mock-top{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#f6eef0;border-bottom:1px solid #ecdde2}
+.mock-dots{display:flex;gap:5px}.mock-dots i{width:8px;height:8px;border-radius:50%;background:#e8d3da}.mock-dots i:first-child{background:#9c3d5b}
+.mock-url{color:#7a6a70;font-size:11px}
+.mock-body{padding:14px;display:flex;flex-direction:column;gap:10px}
+.mock-emp{display:flex;flex-wrap:wrap;gap:6px}
+.mock-emp span{font-size:10.5px;border:1px solid #ecdde2;border-radius:999px;padding:3px 10px;color:#5e5156;background:#fff}
+.mock-emp span.on{background:#9c3d5b;border-color:#9c3d5b;color:#fff;font-weight:600}
+.mock-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mock-kpis div,.mock-card{background:#ffffff;border:1px solid #f0e3e7;border-radius:10px;padding:10px 12px;min-width:0}
+.mock small{display:block;color:#7a6a70;font-size:10.5px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mock-kpis b{display:block;font-family:'Playfair Display',serif;font-weight:400;font-size:clamp(15px,2.2vw,20px);color:#2e2629;margin-top:2px;white-space:nowrap}
+.mock-kpis em{font-style:normal;font-size:10.5px;color:#7a6a70}.mock-kpis em.up{color:#1f8a52}
+.mock-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:10px}
+.mock-bars{display:flex;align-items:flex-end;gap:6px;height:92px;margin-top:10px}
+.mock-bars span{flex:1;background:#e8c3cf;border-radius:4px 4px 0 0}.mock-bars span.hi{background:#9c3d5b}
+.mock-meses{display:flex;gap:6px;margin-top:4px}.mock-meses span{flex:1;text-align:center;color:#7a6a70;font-size:9.5px}
+.mock-conc{display:flex;align-items:baseline;gap:8px;margin-top:6px}.mock-conc b{font-family:'Playfair Display',serif;font-weight:400;font-size:22px;color:#9c3d5b}.mock-conc span{font-size:10.5px;color:#5e5156;line-height:1.3}
+.mock-prog{height:6px;background:#f4e4e9;border-radius:99px;margin:6px 0 4px;overflow:hidden}.mock-prog i{display:block;height:100%;background:#9c3d5b}
+.mock-list{list-style:none;margin:6px 0 0;padding:0}.mock-list li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #f2e7ea}.mock-list li:last-child{border:0}
+.mock-list span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3d3236}.mock-list b{font-weight:600;white-space:nowrap}.mock-list b.warn{color:#b8641a}
+.mock figcaption{padding:0 14px 12px;color:#7a6a70;font-size:10.5px;font-style:italic}
+.res{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.res div{flex:1 1 120px;background:#f6eef0;border-radius:12px;padding:10px 14px}
+.res b{display:block;font-family:'Playfair Display',serif;font-weight:400;font-size:20px;color:#2e2629}
+.res span{font-size:13px;color:#5e5156}
+@media (max-width:520px){.mock-grid{grid-template-columns:1fr}.mock-kpis{grid-template-columns:1fr 1fr}.mock-kpis div:last-child{grid-column:1/-1}}
+.feat{margin-top:32px;display:flex;flex-wrap:wrap;gap:32px;background:#fff;border:1px solid #ecdde2;border-radius:22px;padding:clamp(20px,4vw,32px);align-items:center}
+.feat .d{flex:1 1 360px;min-width:0}
+.feat h3{margin:0;font-family:'Playfair Display',serif;font-weight:400;font-size:28px}
+.feat p{margin:8px 0 0;font-size:15.5px;color:#5e5156}
+.news{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.news a{display:block;height:100%;background:#fff;border:1px solid #ecdde2;border-radius:14px;padding:16px 18px;text-decoration:none;color:#2e2629}
+.news a:hover{border-color:#9c3d5b}
+.news .m{font-size:12.5px;color:#7a6a70}.news .t{margin-top:4px;font-size:15px;font-weight:500;line-height:1.4}
 </style>
 </head>
 <body>
 
 <header><nav class="wrap" aria-label="Principal">
 <a href="#topo" class="logo">Júlia Mota</a>
-<div class="links"><a href="#servicos">Serviços</a><a href="#sobre">Sobre</a><a href="#projetos">Projetos</a><a href="#contato">Contato</a><a href="/entrar/" style="opacity:.7;font-size:13px">Entrar</a></div>
+<div class="links"><a href="#servicos">Serviços</a><a href="#sobre">Sobre</a><a href="#projetos">Projetos</a><a href="#noticias">Reforma</a><a href="#contato">Contato</a><a href="/entrar/" style="opacity:.7;font-size:13px">Entrar</a></div>
 </nav></header>
 
 <section id="topo" class="hero"><div class="wrap">
@@ -190,15 +225,50 @@ footer a{color:#e3b3c1}
 <section id="projetos"><div class="wrap">
 <p class="k">Projetos</p>
 <h2>O que eu construí</h2>
-<div class="cols">
-<div class="proj"><h3>Central ADM/Financeiro</h3><p>Painel para um grupo de quatro empresas, ligado ao Bling e ao Mercado Pago: resultado do mês, conciliação e fluxo de caixa num lugar só.</p></div>
-<div class="proj"><h3>Notas de entrada automáticas</h3><p>Leitura do XML e lançamento da nota sem digitação, com IA para conferir e classificar.</p></div>
+<div class="feat">
+<figure class="mock" role="img" aria-label="Prévia do painel com dados fictícios">
+<div class="mock-top"><span class="mock-dots"><i></i><i></i><i></i></span><span class="mock-url">central-adm · <span>dados fictícios</span></span></div>
+<div class="mock-body">
+<div class="mock-emp"><span class="on">Consolidado</span><span>Empresa A</span><span>Empresa B</span><span>Empresa C</span><span>Empresa D</span></div>
+<div class="mock-kpis">
+<div><small>Receita do mês</small><b>R$ 1,24 mi</b><em class="up">▲ 8,2%</em></div>
+<div><small>Inadimplência</small><b>3,8%</b><em class="up">▼ 1,1 p.p.</em></div>
+<div><small>Caixa em 30 dias</small><b>R$ 412 mil</b><em>sem furo previsto</em></div>
+</div>
+<div class="mock-grid">
+<div class="mock-card"><small>DRE consolidada · resultado por mês</small>
+<div class="mock-bars"><span style="height:46%"></span><span style="height:58%"></span><span style="height:40%"></span><span style="height:66%"></span><span style="height:61%"></span><span style="height:78%"></span><span class="hi" style="height:88%"></span></div>
+<div class="mock-meses" id="mock-meses"><span>mai</span><span>jun</span><span>jul</span><span>ago</span><span>set</span><span>out</span><span>nov</span></div></div>
+<div class="mock-card"><small>Conciliação Mercado Pago</small>
+<div class="mock-conc"><b>96%</b><span>dos recebimentos batidos com os títulos</span></div>
+<div class="mock-prog"><i style="width:96%"></i></div>
+<ul class="mock-list"><li><span>Conciliados</span><b>1.284</b></li><li><span>Pendentes</span><b class="warn">53</b></li><li><span>Taxas do mês</span><b>R$ 7,9 mil</b></li></ul></div>
+</div>
+</div>
+<figcaption>Prévia ilustrativa com dados fictícios</figcaption>
+</figure>
+<div class="d">
+<p class="k">Projeto em destaque</p>
+<h3>Central ADM/Financeiro</h3>
+<p>Painel para um grupo de quatro empresas da área da saúde, ligado ao Bling e ao Mercado Pago. Juntou num lugar só o financeiro que antes ficava em várias planilhas.</p>
+<div class="res"><div><b>4 empresas</b><span>num painel só</span></div><div><b>2 sistemas</b><span>Bling e Mercado Pago</span></div><div><b>96%</b><span>recebimentos conciliados</span></div></div>
+<p>Resultado do mês por empresa, conciliação dos recebimentos, fluxo de caixa e inadimplência.</p>
+</div>
+</div>
+<div class="cols"><div class="proj"><h3>Notas de entrada automáticas</h3><p>Leitura do XML e lançamento da nota sem digitação, com IA para conferir e classificar.</p></div>
 <div class="proj"><h3>Meu painel pessoal</h3><p>App de finanças e rotina que eu criei e uso todo dia, com bancos conectados.</p><a href="/painel/?demo=1">Ver demonstração →</a></div>
 </div>
 <div class="cols">
 <div class="proj"><h3>Reforma tributária</h3><p>Cronograma, o que muda e notícias atualizadas.</p><a href="/reforma/">Ler →</a></div>
 <div class="proj"><h3>Importação na prática</h3><p>Formas de importar e benefícios fiscais, explicados.</p><a href="/operacoes/">Ler →</a></div>
 </div>
+</div></section>
+
+<section id="noticias" class="soft"><div class="wrap">
+<p class="k">Reforma tributária</p>
+<h2>Últimas notícias</h2>
+<ul class="news" id="lista-news"><li style="color:#7a6a70">Carregando…</li></ul>
+<p style="margin:20px 0 0"><a href="/reforma/" style="font-weight:600">Ver cronograma e todas as notícias →</a></p>
 </div></section>
 
 <section id="contato" class="contato"><div class="wrap">
@@ -213,5 +283,15 @@ footer a{color:#e3b3c1}
 
 <footer><div class="wrap"><span>© 2026 Júlia Mota · São Paulo, SP</span><a href="/entrar/">Entrar no painel</a></div></footer>
 
+<script>
+(function(){
+var esc=function(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var quando=function(iso){var d=new Date(iso),h=(Date.now()-d)/36e5;if(h<1)return'agora há pouco';if(h<24)return'há '+Math.round(h)+' h';if(h<48)return'ontem';return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});};
+var el=document.getElementById('lista-news');
+fetch('/api/noticias').then(function(r){return r.json();}).then(function(j){var L=(j.noticias||[]).slice(0,6);if(!L.length){el.closest('section').hidden=true;return;}
+el.innerHTML=L.map(function(n){return '<li><a href="'+esc(n.link)+'" target="_blank" rel="noopener"><div class="m">'+esc(n.fonte||'Notícia')+' · '+quando(n.data)+'</div><div class="t">'+esc(n.titulo)+'</div></a></li>';}).join('');
+}).catch(function(){el.closest('section').hidden=true;});
+})();
+</script>
 </body>
 </html>
