@@ -23,12 +23,14 @@ Documentos principais por usuária:
 - `jm_financas_v2`: estado inteiro (lançamentos, notas, eventos, ciclo, caixa, orçamento, metas, regras aprendidas, salário, assinaturas, treino…)
 - `banco-dados`, `pluggy-itens`: dados dos bancos (Pluggy)
 - `strava-corridas`, `strava-tokens`: Strava
+- `google-agenda`, `google-agenda-link`: Google Agenda (eventos trazidos e o endereço secreto)
 - `marm-*`, `cfg-marm`, `cfg-marm-compras`, `hab-*`: marmitas e hábitos
 
 ## Rotas do servidor (`/api`, Vercel Functions)
 - `api/config.js`: entrega URL e chave pública do Supabase
 - `api/setup.js`: cria a tabela e a conta da dona (só enquanto não há usuários)
 - `api/pluggy/token.js`, `api/pluggy/sync.js`: Open Finance via Pluggy (MeuPluggy). Sync diário às 10h UTC (`vercel.json`).
+- `api/agenda.js` (+ `api/_agenda.js`): Google Agenda só leitura pelo "endereço secreto no formato iCal". Guarda o endereço em `google-agenda-link` e os eventos (90 dias para trás, 400 para frente) em `google-agenda`; o painel atualiza ao abrir se passou de 20 min.
 - `api/strava/conectar.js`, `retorno.js`, `sync.js`, `sair.js`: Strava (falta configurar, ver abaixo)
 
 ## Variáveis de ambiente na Vercel (nunca colar os valores em conversa)
