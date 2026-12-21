@@ -26,6 +26,15 @@
   window.fetch = (url, op) => (String(url).startsWith('/api/')
     ? Promise.resolve(new Response(JSON.stringify({ erro: 'Na demonstração as integrações (bancos, Strava) ficam desligadas. No painel de verdade, este botão conecta e atualiza tudo sozinho.' }), { status: 403, headers: { 'Content-Type': 'application/json' } }))
     : fetchOrig(url, op));
+  // Arquivos na demonstração: ficam só na memória desta aba.
+  const arqDemo = (window.montarArquivosDemo ? window.montarArquivosDemo() : []);
+  window.arquivosDoPainel = {
+    async listar() { return arqDemo.map(a => ({ ...a })); },
+    async enviar(arquivo) { arqDemo.unshift({ caminho: 'demo/' + Date.now() + '_' + arquivo.name, nome: arquivo.name, tamanho: arquivo.size, tipo: arquivo.type, criado: new Date().toISOString(), url: URL.createObjectURL(arquivo) }); },
+    async links(caminhos) { const m = {}; arqDemo.forEach(a => { if (caminhos.includes(a.caminho)) m[a.caminho] = a.url; }); return m; },
+    async link(caminho) { const a = arqDemo.find(x => x.caminho === caminho); return a ? a.url : ''; },
+    async apagar(caminho) { const i = arqDemo.findIndex(x => x.caminho === caminho); if (i >= 0) arqDemo.splice(i, 1); }
+  };
   window.reiniciarDemo = () => { sessionStorage.removeItem(CHAVE); location.reload(); };
   document.addEventListener('DOMContentLoaded', () => {
     const b = document.createElement('div');
@@ -123,6 +132,49 @@ if (window.DEMO) { /* a ponte real fica desligada */ } else
 
   // Token do login, para as rotas /api que precisam saber quem está usando.
   window.tokenDoPainel = async function () { await pronto; const { data } = await client.auth.getSession(); return data.session ? data.session.access_token : ''; };
+
+  // Arquivos (fotos, PDFs, documentos): Supabase Storage, balde privado "arquivos".
+  // Cada pessoa só enxerga a própria pasta (<id da pessoa>/...), pela regra de acesso do banco.
+  const BALDE = 'arquivos';
+  const nomeSeguro = n => String(n || 'arquivo').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Za-z0-9 ._()\-]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 120) || 'arquivo';
+  window.arquivosDoPainel = {
+    async listar() {
+      await pronto;
+      const pasta = sessao.user.id, lista = [];
+      for (let de = 0; ; de += 1000) {
+        const { data, error } = await client.storage.from(BALDE).list(pasta, { limit: 1000, offset: de, sortBy: { column: 'created_at', order: 'desc' } });
+        if (error) throw error;
+        data.filter(o => o.id).forEach(o => lista.push({ caminho: pasta + '/' + o.name, nome: o.name.replace(/^\d+_/, ''), tamanho: (o.metadata && o.metadata.size) || 0, tipo: (o.metadata && o.metadata.mimetype) || '', criado: o.created_at }));
+        if (data.length < 1000) break;
+      }
+      return lista;
+    },
+    async enviar(arquivo) {
+      await pronto;
+      const caminho = sessao.user.id + '/' + Date.now() + '_' + nomeSeguro(arquivo.name);
+      const { error } = await client.storage.from(BALDE).upload(caminho, arquivo, { contentType: arquivo.type || 'application/octet-stream', upsert: false });
+      if (error) throw error;
+    },
+    async links(caminhos) {
+      await pronto;
+      if (!caminhos.length) return {};
+      const { data, error } = await client.storage.from(BALDE).createSignedUrls(caminhos, 3600);
+      if (error) throw error;
+      const m = {}; (data || []).forEach(d => { if (d.signedUrl) m[d.path] = d.signedUrl; }); return m;
+    },
+    async link(caminho, baixar) {
+      await pronto;
+      const { data, error } = await client.storage.from(BALDE).createSignedUrl(caminho, 3600, baixar ? { download: baixar } : undefined);
+      if (error) throw error;
+      return data.signedUrl;
+    },
+    async apagar(caminho) {
+      await pronto;
+      const { error } = await client.storage.from(BALDE).remove([caminho]);
+      if (error) throw error;
+    }
+  };
 
   window.sairDoPainel = async function () {
     try { await pronto; await client.auth.signOut(); } finally { location.replace('/entrar/'); }
