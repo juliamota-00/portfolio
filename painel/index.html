@@ -1902,12 +1902,12 @@ function ocorre(ev, s) {
 }
 const hKey = e => e.hora || '99:99';
 const eventosVida = s => eventosDo(s).filter(e => vida === 'tudo' || (e.tipo === 'trabalho') === (vida === 'trabalho'));
-const eventosDo = s => state.events.filter(e => ocorre(e, s)).concat(GMAPA[s] || []).sort((a, b) => (hKey(a) < hKey(b) ? -1 : hKey(a) > hKey(b) ? 1 : 0));
+const eventosDo = s => state.events.filter(e => ocorre(e, s)).concat(GMAPA[s] || [], feriadosDo(s)).sort((a, b) => (hKey(a) < hKey(b) ? -1 : hKey(a) > hKey(b) ? 1 : 0));
 const ABREV_DIA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const repeteTxt = e => (e.repeat === 'dias' ? 'toda ' + (e.dias || []).map(d => ABREV_DIA[d]).join(', ') : REPETE[e.repeat]);
 function mostrarDias() { document.getElementById('ev-dias').style.display = document.getElementById('ev-repeat').value === 'dias' ? 'flex' : 'none'; }
 const feito = (e, s) => (e.done || []).includes(s);
-const corTipo = t => (t === 'google' ? COR_GOOGLE : (TIPOS_EVENTO[t] || TIPOS_EVENTO.pessoal).cor);
+const corTipo = t => (t === 'google' ? COR_GOOGLE : t === 'feriado' ? COR_FERIADO : (TIPOS_EVENTO[t] || TIPOS_EVENTO.pessoal).cor);
 const nomeTipo = e => (e.g ? fonteEv(e).nome : TIPOS_EVENTO[e.tipo] ? TIPOS_EVENTO[e.tipo].nome : 'Pessoal');
 
 function mudarMes(delta) { calM += delta; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } renderCalendario(); }
@@ -2056,7 +2056,7 @@ function linhaEvento(e, s, comData) {
   if (e.g) return `<div class="ev-row">
     <span class="ev-lem" title="${fonteEv(e).nome}" aria-hidden="true" style="color:${COR_GOOGLE_TXT};font-weight:700">${fonteEv(e).marca}</span>
     ${comData ? `<span class="ev-date">${dataCurta(s)}</span>` : ''}
-    <span class="ev-dot" style="background:${COR_GOOGLE}"></span>
+    <span class="ev-dot" style="background:${corTipo(e.tipo)}"></span>
     <span class="ev-main"><span class="ev-title">${e.hora ? `<b>${e.hora}</b> ` : ''}${esc(e.title)}</span><span class="ev-meta">${[fonteEv(e).nome, e.local ? esc(e.local) : ''].filter(Boolean).join(' · ')}</span></span>
   </div>`;
   const meta = [e.lembrete ? 'Lembrete' : '', TIPOS_EVENTO[e.tipo] ? TIPOS_EVENTO[e.tipo].nome : 'Pessoal', repeteTxt(e), e.conta && e.conta.val ? fmtBRL(e.conta.val) : '', e.lancado && e.lancado[s] ? 'lançada nas despesas' : ''].filter(Boolean).join(' · ');
@@ -2092,7 +2092,7 @@ function renderCalendario() {
     </div>`;
   }
   document.getElementById('cal-grid').innerHTML = html;
-  document.getElementById('cal-legend').innerHTML = Object.values(TIPOS_EVENTO).map(t => `<span><span class="ev-dot" style="background:${t.cor}"></span>${t.nome}</span>`).join('') + (GAGENDA && GAGENDA.conectado ? `<span><span class="ev-dot" style="background:${COR_GOOGLE}"></span>Agendas de fora</span>` : '') + '<span><span class="ev-dot" style="background:#9c3d5b"></span>Menstruação</span><span><span class="ev-dot" style="border:2px dashed #9c3d5b;background:none;box-sizing:border-box"></span>Prevista</span><span><span class="ev-dot" style="background:#7cc9a0"></span>Fértil (estimativa)</span>';
+  document.getElementById('cal-legend').innerHTML = Object.values(TIPOS_EVENTO).map(t => `<span><span class="ev-dot" style="background:${t.cor}"></span>${t.nome}</span>`).join('') + `<span><span class="ev-dot" style="background:${COR_FERIADO}"></span>Feriados</span>` + (GAGENDA && GAGENDA.conectado ? `<span><span class="ev-dot" style="background:${COR_GOOGLE}"></span>Agendas de fora</span>` : '') + '<span><span class="ev-dot" style="background:#9c3d5b"></span>Menstruação</span><span><span class="ev-dot" style="border:2px dashed #9c3d5b;background:none;box-sizing:border-box"></span>Prevista</span><span><span class="ev-dot" style="background:#7cc9a0"></span>Fértil (estimativa)</span>';
 
   const sel = parseIso(calSel), selDate = new Date(sel.y, sel.m, sel.d);
   document.getElementById('day-title').textContent = `${DIAS_SEMANA[selDate.getDay()]}, ${sel.d} de ${MESES_LONGOS[sel.m].toLowerCase()}`;
@@ -2320,7 +2320,7 @@ function renderInicio() {
     const s = somarDias(hj, i);
     eventosVida(s).forEach(e => {
       if (feito(e, s) || (i < 0 && e.g) || (i < 0 && ((e.repeat && e.repeat !== 'none' && !e.conta) || e.lembrete)) || (i < -7 && !e.conta)) return;
-      if (i === 0) pendHoje++;
+      if (i === 0 && !e.g) pendHoje++;
       if (linhas.length >= 10) return;
       const quando = i < 0 ? `Atrasado ${dataCurta(s)}` : i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : dataCurta(s);
       linhas.push({ i, h: `<div class="home-row"><span class="when ${i < 0 ? 'late' : ''}">${quando}</span><span class="ev-dot" style="background:${corTipo(e.tipo)};margin-top:0.35rem"></span><span class="click" onclick="irCalendario('${s}')"><span class="t">${e.hora ? e.hora + ' ' : ''}${esc(e.title)}</span><span class="meta">${e.lembrete ? 'Lembrete' : nomeTipo(e)}</span></span></div>` });
@@ -3719,17 +3719,38 @@ function renderConfig() {
 // ═══════════════════════════════════════════════
 const COR_GOOGLE = '#c3ccd6', COR_GOOGLE_TXT = '#5b6f82';
 let GAGENDA = null, GMAPA = {}, googleOcupado = false, googleAberto = false;
+// Feriados nacionais, de SP (estado) e da cidade de São Paulo, calculados para qualquer ano.
+const COR_FERIADO = '#f0c4c9';
+const FERIADOS_CACHE = {};
+function feriadosAno(y) {
+  if (FERIADOS_CACHE[y]) return FERIADOS_CACHE[y];
+  // Páscoa (algoritmo de Meeus/Butcher)
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const pascoa = iso(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+  const L = [['01-01', 'Confraternização Universal'], ['01-25', 'Aniversário de São Paulo (cidade)'], ['04-21', 'Tiradentes'], ['05-01', 'Dia do Trabalho'], ['07-09', 'Revolução Constitucionalista (SP)'],
+    ['09-07', 'Independência do Brasil'], ['10-12', 'Nossa Senhora Aparecida'], ['11-02', 'Finados'], ['11-15', 'Proclamação da República'], ['11-20', 'Dia da Consciência Negra'], ['12-25', 'Natal']]
+    .map(([md, t]) => [`${y}-${md}`, t]);
+  L.push([somarDias(pascoa, -48), 'Carnaval (ponto facultativo)'], [somarDias(pascoa, -47), 'Carnaval (ponto facultativo)'], [somarDias(pascoa, -46), 'Quarta de Cinzas (até 14h, ponto facultativo)'],
+    [somarDias(pascoa, -2), 'Sexta-feira Santa'], [pascoa, 'Páscoa'], [somarDias(pascoa, 60), 'Corpus Christi (ponto facultativo)']);
+  const mapa = {};
+  L.forEach(([dia, t]) => { (mapa[dia] = mapa[dia] || []).push({ id: 'f' + dia + t.length, date: dia, title: t, g: true, fonte: 'feriado', tipo: 'feriado', repeat: 'none', hora: '' }); });
+  return (FERIADOS_CACHE[y] = mapa);
+}
+const feriadosDo = s => feriadosAno(+s.slice(0, 4))[s] || [];
 function montarGoogle(d) {
   GAGENDA = d && d.conectado ? d : null; GMAPA = {};
   ((GAGENDA && GAGENDA.eventos) || []).forEach((e, i) => { (GMAPA[e.date] = GMAPA[e.date] || []).push({ ...e, id: 'g' + i, g: true, tipo: 'google', repeat: 'none' }); });
 }
 function redesenharGoogle() { if (abaAtual === 'calendario') renderCalendario(); else if (abaAtual === 'visao-geral') renderTudo(); }
+let FEED = null, feedAberto = false;
 async function loadGoogleAgenda() {
+  try { const f = await (await bancoDb()).doc('agenda-feed').get(); FEED = f.exists ? f.data().chave : null; } catch (e) {}
   try { const d = await (await bancoDb()).doc('google-agenda').get(); montarGoogle(d.exists ? d.data() : null); redesenharGoogle(); } catch (e) {}
   // Atualiza sozinho quando abre o painel (se a última busca tiver mais de 20 minutos).
   if (!window.DEMO && GAGENDA && Date.now() - new Date(GAGENDA.atualizado).getTime() > 20 * 60e3) googleAtualizar(true);
 }
-const FONTES = { google: { nome: 'Google Agenda', marca: 'G' }, apple: { nome: 'Calendário da Apple', marca: 'A' } };
+const FONTES = { google: { nome: 'Google Agenda', marca: 'G' }, apple: { nome: 'Calendário da Apple', marca: 'A' }, feriado: { nome: 'Feriado', marca: '★' } };
 const fonteEv = e => FONTES[e.fonte] || FONTES.google;
 async function googleConectar() {
   const inp = document.getElementById('google-link'), url = inp ? inp.value.trim() : '';
@@ -3765,6 +3786,25 @@ function htmlLigarAgenda(titulo) {
       <button class="btn-primary" onclick="googleConectar()" ${googleOcupado ? 'disabled' : ''}>${googleOcupado ? 'Ligando…' : 'Ligar'}</button>
     </details>`;
 }
+const linkFeed = () => (FEED ? `${location.origin}/api/agenda-feed?k=${FEED}` : '');
+async function feedGerar(trocar) {
+  if (trocar && !(await confirmar('Trocar o link? O link antigo para de funcionar e você precisa assinar de novo no Google e no iPhone.', { ok: 'Trocar' }))) return;
+  try { const j = await apiPainel('/api/agenda-feed', trocar ? { trocar: true } : {}); FEED = j.chave; feedAberto = true; renderGoogleCard(); } catch (e) { avisar(e.message); }
+}
+async function feedCopiar() { try { await navigator.clipboard.writeText(linkFeed()); avisar('Link copiado.'); } catch (e) { avisar(linkFeed()); } }
+function htmlFeed() {
+  const a = 'target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;"';
+  return `<details ${feedAberto ? 'open' : ''} ontoggle="feedAberto = this.open" style="margin-top:0.7rem;"><summary style="cursor:pointer;font-size:0.85rem;">Ver o que eu marco aqui no Google e no iPhone</summary>
+    ${FEED ? `<div class="field" style="margin-top:0.6rem;"><label for="feed-link">Seu link do painel</label><input type="text" id="feed-link" readonly value="${esc(linkFeed())}" onclick="this.select()" /></div>
+      <div class="form-actions" style="margin-bottom:0.6rem;"><button class="btn-ghost" onclick="feedCopiar()">Copiar link</button><button class="btn-ghost" onclick="feedGerar(true)">Trocar link</button></div>
+      <div class="side-note" style="margin:0 0 0.2rem;"><b>iPhone</b></div>
+      <ol class="side-note" style="margin:0 0 0.6rem;padding-left:1.1rem;line-height:1.5;"><li>Ajustes › Apps › Calendário › Contas › Adicionar Conta › Outra.</li><li>Toque em “Adicionar Calendário por Assinatura”, cole o link e salve.</li></ol>
+      <div class="side-note" style="margin:0 0 0.2rem;"><b>Google</b> (pelo computador)</div>
+      <ol class="side-note" style="margin:0 0 0.6rem;padding-left:1.1rem;line-height:1.5;"><li>Abra o <a href="https://calendar.google.com/calendar/r/settings/addbyurl" ${a}>Google Agenda › Adicionar pelo URL</a>.</li><li>Cole o link e clique em “Adicionar agenda”.</li></ol>
+      <div class="side-note" style="margin:0;">Lá aparece só para ver; para mudar, use o painel. O iPhone atualiza em minutos, o Google pode levar algumas horas. O link é como uma senha: não mande para ninguém.</div>`
+    : `<div class="side-note" style="margin:0.6rem 0;">O painel cria um link da sua agenda. Você cola esse link no Google e no iPhone, e o que você marca aqui passa a aparecer lá.</div><button class="btn-primary" onclick="feedGerar()">Criar meu link</button>`}
+  </details>`;
+}
 function renderGoogleCard() {
   const el = document.getElementById('google-card'); if (!el) return;
   if (GAGENDA) {
@@ -3773,10 +3813,10 @@ function renderGoogleCard() {
     const lista = ags.map(x => { const f = FONTES[x.fonte] || FONTES.google; return `<b style="color:${COR_GOOGLE_TXT}">${f.marca}</b> ${f.nome}${x.nome ? ' (' + esc(x.nome) + ')' : ''}${x.erro ? ' · <span style="color:var(--danger,#b0413e)">não atualizou: ' + esc(x.erro) + '</span>' : ''}`; }).join('<br>');
     el.innerHTML = `<div class="side-note" style="margin:0 0 0.6rem;">${lista}<br>O que você marca lá aparece aqui com a letra da agenda. Para mudar ou apagar, use o próprio app.<br>Atualizado ${quando}.</div>
       <div class="form-actions"><button class="btn-ghost" onclick="googleAtualizar()" ${googleOcupado ? 'disabled' : ''}>${googleOcupado ? 'Atualizando…' : 'Atualizar agora'}</button><button class="btn-ghost" onclick="googleSair()">Desligar</button></div>
-      <div style="margin-top:0.7rem;">${htmlLigarAgenda('Ligar outra agenda')}</div>`;
+      <div style="margin-top:0.7rem;">${htmlLigarAgenda('Ligar outra agenda')}</div>${htmlFeed()}`;
     return;
   }
-  el.innerHTML = `<div class="side-note" style="margin:0 0 0.6rem;">Mostre aqui o que você marca no Google Agenda ou no Calendário da Apple.</div>${htmlLigarAgenda('Como ligar (uma vez só)')}`;
+  el.innerHTML = `<div class="side-note" style="margin:0 0 0.6rem;">Mostre aqui o que você marca no Google Agenda ou no Calendário da Apple.</div>${htmlLigarAgenda('Como ligar (uma vez só)')}${htmlFeed()}`;
 }
 
 // Novidades no Resumo inteligente
