@@ -4,12 +4,14 @@ const TZ = 'America/Sao_Paulo';
 const DIAS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 const pad = n => String(n).padStart(2, '0');
 
-// Só aceita endereços do próprio Google Agenda (evita que a rota busque qualquer site).
+// Só aceita endereços do Google Agenda ou do Calendário do iCloud (Apple) (evita que a rota busque qualquer site).
 export function linkValido(bruto) {
   let s = String(bruto || '').trim().replace(/^webcal:\/\//i, 'https://');
   try {
     const u = new URL(s);
-    if (u.protocol !== 'https:' || u.hostname !== 'calendar.google.com' || !/^\/calendar\/ical\/.+\.ics$/.test(u.pathname)) return null;
+    const google = u.hostname === 'calendar.google.com' && /^\/calendar\/ical\/.+\.ics$/.test(u.pathname);
+    const apple = /^p\d+-caldav\.icloud\.com$/.test(u.hostname) && /^\/published\/\d+\/.+/.test(u.pathname);
+    if (u.protocol !== 'https:' || !(google || apple)) return null;
     return u.toString();
   } catch (e) { return null; }
 }
@@ -151,9 +153,11 @@ export function lerIcs(txt, de, ate) {
   return out.sort((a, b) => (a.date + (a.hora || '99')).localeCompare(b.date + (b.hora || '99')));
 }
 
+export const fonteDe = u => (/icloud\.com/.test(u) ? 'apple' : 'google');
+
 export async function buscarAgenda(link) {
   const r = await fetch(link, { headers: { 'User-Agent': 'Mozilla/5.0 (painel pessoal)' } });
-  if (r.status === 404 || r.status === 403) throw new Error('O Google não reconheceu esse endereço. Copie de novo o "Endereço secreto no formato iCal".');
+  if (r.status === 404 || r.status === 403) throw new Error('A agenda não reconheceu esse endereço. Copie o link de novo.');
   if (!r.ok) throw new Error('O Google Agenda não respondeu agora. Tente de novo daqui a pouco.');
   const txt = await r.text();
   if (!txt.includes('BEGIN:VCALENDAR')) throw new Error('Esse endereço não trouxe uma agenda. Confira se copiou o endereço secreto no formato iCal.');

@@ -866,7 +866,7 @@ body { padding-left: var(--side-w); }
           </div>
         </div>
         <div class="side-card">
-          <div class="side-title">Google Agenda</div>
+          <div class="side-title">Google e Apple</div>
           <div id="google-card"></div>
         </div>
         <div class="side-card">
@@ -1908,7 +1908,7 @@ const repeteTxt = e => (e.repeat === 'dias' ? 'toda ' + (e.dias || []).map(d => 
 function mostrarDias() { document.getElementById('ev-dias').style.display = document.getElementById('ev-repeat').value === 'dias' ? 'flex' : 'none'; }
 const feito = (e, s) => (e.done || []).includes(s);
 const corTipo = t => (t === 'google' ? COR_GOOGLE : (TIPOS_EVENTO[t] || TIPOS_EVENTO.pessoal).cor);
-const nomeTipo = e => (e.g ? 'Google Agenda' : TIPOS_EVENTO[e.tipo] ? TIPOS_EVENTO[e.tipo].nome : 'Pessoal');
+const nomeTipo = e => (e.g ? fonteEv(e).nome : TIPOS_EVENTO[e.tipo] ? TIPOS_EVENTO[e.tipo].nome : 'Pessoal');
 
 function mudarMes(delta) { calM += delta; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } renderCalendario(); }
 function irHoje() { const d = new Date(); calY = d.getFullYear(); calM = d.getMonth(); calSel = hoje(); renderCalendario(); }
@@ -2054,10 +2054,10 @@ async function toggleSint(t) { const r = state.ciclo[calSel] || (state.ciclo[cal
 
 function linhaEvento(e, s, comData) {
   if (e.g) return `<div class="ev-row">
-    <span class="ev-lem" title="Do Google Agenda" aria-hidden="true" style="color:${COR_GOOGLE_TXT};font-weight:700">G</span>
+    <span class="ev-lem" title="${fonteEv(e).nome}" aria-hidden="true" style="color:${COR_GOOGLE_TXT};font-weight:700">${fonteEv(e).marca}</span>
     ${comData ? `<span class="ev-date">${dataCurta(s)}</span>` : ''}
     <span class="ev-dot" style="background:${COR_GOOGLE}"></span>
-    <span class="ev-main"><span class="ev-title">${e.hora ? `<b>${e.hora}</b> ` : ''}${esc(e.title)}</span><span class="ev-meta">${['Google Agenda', e.local ? esc(e.local) : ''].filter(Boolean).join(' · ')}</span></span>
+    <span class="ev-main"><span class="ev-title">${e.hora ? `<b>${e.hora}</b> ` : ''}${esc(e.title)}</span><span class="ev-meta">${[fonteEv(e).nome, e.local ? esc(e.local) : ''].filter(Boolean).join(' · ')}</span></span>
   </div>`;
   const meta = [e.lembrete ? 'Lembrete' : '', TIPOS_EVENTO[e.tipo] ? TIPOS_EVENTO[e.tipo].nome : 'Pessoal', repeteTxt(e), e.conta && e.conta.val ? fmtBRL(e.conta.val) : '', e.lancado && e.lancado[s] ? 'lançada nas despesas' : ''].filter(Boolean).join(' · ');
   const marca = e.lembrete ? '<span class="ev-lem" title="Lembrete" aria-hidden="true">✦</span>' : `<input type="checkbox" ${feito(e, s) ? 'checked' : ''} onchange="toggleEvento(${e.id}, '${s}')" aria-label="Marcar como feito" />`;
@@ -2092,7 +2092,7 @@ function renderCalendario() {
     </div>`;
   }
   document.getElementById('cal-grid').innerHTML = html;
-  document.getElementById('cal-legend').innerHTML = Object.values(TIPOS_EVENTO).map(t => `<span><span class="ev-dot" style="background:${t.cor}"></span>${t.nome}</span>`).join('') + (GAGENDA && GAGENDA.conectado ? `<span><span class="ev-dot" style="background:${COR_GOOGLE}"></span>Google Agenda</span>` : '') + '<span><span class="ev-dot" style="background:#9c3d5b"></span>Menstruação</span><span><span class="ev-dot" style="border:2px dashed #9c3d5b;background:none;box-sizing:border-box"></span>Prevista</span><span><span class="ev-dot" style="background:#7cc9a0"></span>Fértil (estimativa)</span>';
+  document.getElementById('cal-legend').innerHTML = Object.values(TIPOS_EVENTO).map(t => `<span><span class="ev-dot" style="background:${t.cor}"></span>${t.nome}</span>`).join('') + (GAGENDA && GAGENDA.conectado ? `<span><span class="ev-dot" style="background:${COR_GOOGLE}"></span>Agendas de fora</span>` : '') + '<span><span class="ev-dot" style="background:#9c3d5b"></span>Menstruação</span><span><span class="ev-dot" style="border:2px dashed #9c3d5b;background:none;box-sizing:border-box"></span>Prevista</span><span><span class="ev-dot" style="background:#7cc9a0"></span>Fértil (estimativa)</span>';
 
   const sel = parseIso(calSel), selDate = new Date(sel.y, sel.m, sel.d);
   document.getElementById('day-title').textContent = `${DIAS_SEMANA[selDate.getDay()]}, ${sel.d} de ${MESES_LONGOS[sel.m].toLowerCase()}`;
@@ -3729,42 +3729,54 @@ async function loadGoogleAgenda() {
   // Atualiza sozinho quando abre o painel (se a última busca tiver mais de 20 minutos).
   if (!window.DEMO && GAGENDA && Date.now() - new Date(GAGENDA.atualizado).getTime() > 20 * 60e3) googleAtualizar(true);
 }
+const FONTES = { google: { nome: 'Google Agenda', marca: 'G' }, apple: { nome: 'Calendário da Apple', marca: 'A' } };
+const fonteEv = e => FONTES[e.fonte] || FONTES.google;
 async function googleConectar() {
   const inp = document.getElementById('google-link'), url = inp ? inp.value.trim() : '';
-  if (!url) { avisar('Cole o endereço secreto do Google Agenda.'); return; }
+  if (!url) { avisar('Cole o link da agenda.'); return; }
   googleOcupado = true; renderGoogleCard();
-  try { const j = await apiPainel('/api/agenda', { url }); montarGoogle(j); googleAberto = false; avisar(`Google Agenda conectado: ${j.eventos.length} ${j.eventos.length === 1 ? 'compromisso trazido' : 'compromissos trazidos'}.`); }
+  try { const j = await apiPainel('/api/agenda', { url }); montarGoogle(j); googleAberto = false; avisar(`Agenda ligada: ${j.eventos.length} ${j.eventos.length === 1 ? 'compromisso trazido' : 'compromissos trazidos'}.`); }
   catch (e) { avisar(e.message); } finally { googleOcupado = false; redesenharGoogle(); renderGoogleCard(); }
 }
 async function googleAtualizar(quieto) {
   googleOcupado = true; renderGoogleCard();
-  try { const j = await apiPainel('/api/agenda'); montarGoogle(j); if (!quieto) avisar('Google Agenda atualizado.'); }
+  try { const j = await apiPainel('/api/agenda'); montarGoogle(j); if (!quieto) avisar('Agendas atualizadas.'); }
   catch (e) { if (!quieto) avisar(e.message); } finally { googleOcupado = false; redesenharGoogle(); renderGoogleCard(); }
 }
 async function googleSair() {
-  if (!(await confirmar('Desligar o Google Agenda deste painel? Nada é apagado no Google, só some daqui.', { ok: 'Desligar', danger: true }))) return;
+  if (!(await confirmar('Desligar as agendas de fora deste painel? Nada é apagado no Google nem na Apple, só some daqui.', { ok: 'Desligar', danger: true }))) return;
   try { await apiPainel('/api/agenda', { sair: true }); montarGoogle(null); redesenharGoogle(); } catch (e) { avisar(e.message); }
+}
+function htmlLigarAgenda(titulo) {
+  const a = 'target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;"';
+  return `<details ${googleAberto ? 'open' : ''} ontoggle="googleAberto = this.open"><summary style="cursor:pointer;font-size:0.85rem;">${titulo}</summary>
+      <div class="side-note" style="margin:0.6rem 0 0.2rem;"><b>Google</b> (pelo computador)</div>
+      <ol class="side-note" style="margin:0 0 0.6rem;padding-left:1.1rem;line-height:1.5;">
+        <li>Abra <a href="https://calendar.google.com/calendar/r/settings" ${a}>as configurações do Google Agenda</a> e clique no seu nome, na esquerda.</li>
+        <li>Desça até “Endereço secreto no formato iCal” e copie.</li>
+      </ol>
+      <div class="side-note" style="margin:0 0 0.2rem;"><b>Apple</b> (no iPhone)</div>
+      <ol class="side-note" style="margin:0 0 0.6rem;padding-left:1.1rem;line-height:1.5;">
+        <li>No app Calendário, toque em “Calendários” embaixo e no ⓘ ao lado da agenda.</li>
+        <li>Ligue “Calendário Público” e toque em “Compartilhar Link…” para copiar.</li>
+      </ol>
+      <div class="field"><label for="google-link">Cole o link aqui</label><input type="text" id="google-link" placeholder="https://calendar.google.com/… ou webcal://…icloud.com/…" autocomplete="off" /></div>
+      <div class="side-note" style="margin:0 0 0.6rem;">Esse link é como uma senha: fica guardado só na sua conta do painel.</div>
+      <button class="btn-primary" onclick="googleConectar()" ${googleOcupado ? 'disabled' : ''}>${googleOcupado ? 'Ligando…' : 'Ligar'}</button>
+    </details>`;
 }
 function renderGoogleCard() {
   const el = document.getElementById('google-card'); if (!el) return;
   if (GAGENDA) {
     const quando = new Date(GAGENDA.atualizado).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-    el.innerHTML = `<div class="side-note" style="margin:0 0 0.6rem;">Ligado${GAGENDA.nome ? ' (' + esc(GAGENDA.nome) + ')' : ''}. O que você marca no Google aparece aqui com um <b style="color:${COR_GOOGLE_TXT}">G</b>. Para mudar ou apagar, use o próprio Google Agenda.<br>Atualizado ${quando}.</div>
-      <div class="form-actions"><button class="btn-ghost" onclick="googleAtualizar()" ${googleOcupado ? 'disabled' : ''}>${googleOcupado ? 'Atualizando…' : 'Atualizar agora'}</button><button class="btn-ghost" onclick="googleSair()">Desligar</button></div>`;
+    const ags = GAGENDA.agendas || [{ fonte: 'google', nome: GAGENDA.nome }];
+    const lista = ags.map(x => { const f = FONTES[x.fonte] || FONTES.google; return `<b style="color:${COR_GOOGLE_TXT}">${f.marca}</b> ${f.nome}${x.nome ? ' (' + esc(x.nome) + ')' : ''}${x.erro ? ' · <span style="color:var(--danger,#b0413e)">não atualizou: ' + esc(x.erro) + '</span>' : ''}`; }).join('<br>');
+    el.innerHTML = `<div class="side-note" style="margin:0 0 0.6rem;">${lista}<br>O que você marca lá aparece aqui com a letra da agenda. Para mudar ou apagar, use o próprio app.<br>Atualizado ${quando}.</div>
+      <div class="form-actions"><button class="btn-ghost" onclick="googleAtualizar()" ${googleOcupado ? 'disabled' : ''}>${googleOcupado ? 'Atualizando…' : 'Atualizar agora'}</button><button class="btn-ghost" onclick="googleSair()">Desligar</button></div>
+      <div style="margin-top:0.7rem;">${htmlLigarAgenda('Ligar outra agenda')}</div>`;
     return;
   }
-  el.innerHTML = `<div class="side-note" style="margin:0 0 0.6rem;">Mostre aqui o que você marca no Google Agenda.</div>
-    <details ${googleAberto ? 'open' : ''} ontoggle="googleAberto = this.open"><summary style="cursor:pointer;font-size:0.85rem;">Como ligar (uma vez só, pelo computador)</summary>
-      <ol class="side-note" style="margin:0.5rem 0 0.7rem;padding-left:1.1rem;line-height:1.5;">
-        <li>Abra <a href="https://calendar.google.com/calendar/r/settings" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">as configurações do Google Agenda</a>.</li>
-        <li>Na esquerda, em “Configurações das minhas agendas”, clique no seu nome.</li>
-        <li>Desça até “Endereço secreto no formato iCal” e clique no botão de copiar.</li>
-        <li>Cole aqui embaixo e clique em Ligar.</li>
-      </ol>
-      <div class="field"><label for="google-link">Endereço secreto</label><input type="text" id="google-link" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" autocomplete="off" /></div>
-      <div class="side-note" style="margin:0 0 0.6rem;">Esse endereço é como uma senha: fica guardado só na sua conta do painel.</div>
-      <button class="btn-primary" onclick="googleConectar()" ${googleOcupado ? 'disabled' : ''}>${googleOcupado ? 'Ligando…' : 'Ligar'}</button>
-    </details>`;
+  el.innerHTML = `<div class="side-note" style="margin:0 0 0.6rem;">Mostre aqui o que você marca no Google Agenda ou no Calendário da Apple.</div>${htmlLigarAgenda('Como ligar (uma vez só)')}`;
 }
 
 // Novidades no Resumo inteligente

@@ -1,11 +1,11 @@
-// Google Agenda no calendário do painel (só leitura).
-// POST { url }  -> guarda o endereço secreto iCal e já traz os eventos
+// Google Agenda e Calendário da Apple (iCloud) no calendário do painel (só leitura).
+// POST { url }  -> guarda mais um link de agenda (até 5) e já traz os eventos de todas
 // POST {}       -> atualiza com o endereço guardado
 // POST { sair } -> desconecta (apaga o endereço e os eventos trazidos)
-// O endereço fica no doc 'google-agenda-link' e os eventos em 'google-agenda' (o painel lê este).
+// Os links ficam no doc 'google-agenda-link' e os eventos em 'google-agenda' (o painel lê este).
 import { usuarioDoPedido, comBanco } from './_comum.js';
 import { lerDoc, gravarDoc } from './_strava.js';
-import { linkValido, buscarAgenda } from './_agenda.js';
+import { linkValido, buscarAgenda, fonteDe } from './_agenda.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -19,18 +19,23 @@ export default async function handler(req, res) {
         await db.query(`delete from public.docs where user_id = $1 and id in ('google-agenda-link', 'google-agenda')`, [userId]);
         return { ok: true, conectado: false };
       }
-      let link;
+      const salvo = (await lerDoc(db, userId, 'google-agenda-link')) || {};
+      let urls = Array.isArray(salvo.urls) ? salvo.urls : salvo.url ? [salvo.url] : [];
       if (corpo.url) {
-        link = linkValido(corpo.url);
-        if (!link) throw new Error('Esse não parece o endereço do Google Agenda. Ele começa com https://calendar.google.com/calendar/ical/ e termina com .ics.');
-      } else {
-        const salvo = await lerDoc(db, userId, 'google-agenda-link');
-        link = salvo && salvo.url;
-        if (!link) throw new Error('O Google Agenda ainda não foi conectado.');
+        const link = linkValido(corpo.url);
+        if (!link) throw new Error('Esse não parece um link de agenda. O do Google começa com https://calendar.google.com/calendar/ical/ e o da Apple com webcal://p…-caldav.icloud.com/published/.');
+        urls = [...urls.filter(u => u !== link), link].slice(-5);
       }
-      const { nome, eventos } = await buscarAgenda(link);
-      if (corpo.url) await gravarDoc(db, userId, 'google-agenda-link', { url: link });
-      const dados = { conectado: true, nome, atualizado: new Date().toISOString(), eventos };
+      if (!urls.length) throw new Error('Nenhuma agenda foi ligada ainda.');
+      const agendas = [], eventos = [];
+      for (const u of urls) {
+        const fonte = fonteDe(u);
+        try { const a = await buscarAgenda(u); agendas.push({ fonte, nome: a.nome }); a.eventos.forEach(e => eventos.push({ ...e, fonte })); }
+        catch (e) { if (u === linkValido(corpo.url)) throw e; agendas.push({ fonte, erro: e.message }); }
+      }
+      if (corpo.url) await gravarDoc(db, userId, 'google-agenda-link', { urls });
+      eventos.sort((a, b) => (a.date + (a.hora || '99')).localeCompare(b.date + (b.hora || '99')));
+      const dados = { conectado: true, agendas, atualizado: new Date().toISOString(), eventos };
       await gravarDoc(db, userId, 'google-agenda', dados);
       return dados;
     });

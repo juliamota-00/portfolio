@@ -30,7 +30,7 @@ Documentos principais por usuária:
 - `api/config.js`: entrega URL e chave pública do Supabase
 - `api/setup.js`: cria a tabela e a conta da dona (só enquanto não há usuários)
 - `api/pluggy/token.js`, `api/pluggy/sync.js`: Open Finance via Pluggy (MeuPluggy). Sync diário às 10h UTC (`vercel.json`).
-- `api/agenda.js` (+ `api/_agenda.js`): Google Agenda só leitura pelo "endereço secreto no formato iCal". Guarda o endereço em `google-agenda-link` e os eventos (90 dias para trás, 400 para frente) em `google-agenda`; o painel atualiza ao abrir se passou de 20 min.
+- `api/agenda.js` (+ `api/_agenda.js`): Google Agenda (endereço secreto iCal) e Calendário da Apple (link de calendário público do iCloud), só leitura, até 5 links. Guarda os links em `google-agenda-link` e os eventos (90 dias para trás, 400 para frente) em `google-agenda`; o painel atualiza ao abrir se passou de 20 min.
 - `api/strava/conectar.js`, `retorno.js`, `sync.js`, `sair.js`: Strava (falta configurar, ver abaixo)
 
 ## Variáveis de ambiente na Vercel (nunca colar os valores em conversa)
