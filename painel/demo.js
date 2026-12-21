@@ -119,6 +119,7 @@ window.montarDemo = function () {
     'google-agenda': { conectado: true, agendas: [{ fonte: 'google', nome: 'Ana Exemplo' }, { fonte: 'apple', nome: 'Casa' }], atualizado: new Date(Date.now() - 2 * 36e5).toISOString(), eventos: [
       { date: dia(2), hora: '12:30', title: 'Almoço com a Carol', local: 'Paulista' }, { date: dia(4), hora: '', title: 'Folga' },
       { date: dia(6), hora: '15:00', title: 'Cabeleireiro', fonte: 'apple' }, { date: dia(9), hora: '20:00', title: 'Aniversário do Rafael (jantar)' }] },
+    'agenda-feed': { chave: '0000000000000000000000000000000000000000' },
     'strava-corridas': { atualizado: new Date(Date.now() - 6 * 36e5).toISOString(), atleta: 'Ana Exemplo', conectado: true, corridas },
     'hab-plano': { tarefas: ['Ler 20 páginas', 'Beber 2 L de água', 'Revisar agenda do dia seguinte'], treinos: ['Descanso', 'Corrida leve', 'Musculação: superiores', 'Corrida intervalada', 'Musculação: inferiores', 'Mobilidade', 'Longão'] }
   };

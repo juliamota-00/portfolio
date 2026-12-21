@@ -31,6 +31,8 @@ Documentos principais por usuária:
 - `api/setup.js`: cria a tabela e a conta da dona (só enquanto não há usuários)
 - `api/pluggy/token.js`, `api/pluggy/sync.js`: Open Finance via Pluggy (MeuPluggy). Sync diário às 10h UTC (`vercel.json`).
 - `api/agenda.js` (+ `api/_agenda.js`): Google Agenda (endereço secreto iCal) e Calendário da Apple (link de calendário público do iCloud), só leitura, até 5 links. Guarda os links em `google-agenda-link` e os eventos (90 dias para trás, 400 para frente) em `google-agenda`; o painel atualiza ao abrir se passou de 20 min.
+- `api/agenda-feed.js`: caminho inverso. Publica os compromissos do painel como agenda .ics (`/api/agenda-feed?k=<chave>`) que o Google (Adicionar pelo URL) e o iPhone (Calendário por assinatura) assinam. Chave no doc `agenda-feed`; "Trocar link" invalida a antiga.
+- Feriados nacionais, de SP e da cidade de SP são calculados no próprio painel (`feriadosAno`), sem banco.
 - `api/strava/conectar.js`, `retorno.js`, `sync.js`, `sair.js`: Strava (falta configurar, ver abaixo)
 
 ## Variáveis de ambiente na Vercel (nunca colar os valores em conversa)
