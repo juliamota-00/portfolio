@@ -25,6 +25,7 @@ Documentos principais por usuária:
 - `strava-corridas`, `strava-tokens`: Strava
 - `google-agenda`, `google-agenda-link`: Google Agenda (eventos trazidos e o endereço secreto)
 - `marm-*`, `cfg-marm`, `cfg-marm-compras`, `hab-*`: marmitas e hábitos
+- Arquivos (aba Arquivos, `painel/arquivos.js`): fotos, prints e PDFs no Supabase Storage, balde privado `arquivos`, pasta `<user_id>/` por pessoa (regras de acesso em `storage.objects`). Até 50 MB por arquivo; plano grátis tem 1 GB no total. Ponte em `supa.js` (`window.arquivosDoPainel`).
 
 ## Rotas do servidor (`/api`, Vercel Functions)
 - `api/config.js`: entrega URL e chave pública do Supabase
@@ -41,7 +42,7 @@ Documentos principais por usuária:
 - Strava (ainda não criadas): `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`
 
 ## Funcionalidades do painel
-Visão Geral (resumo inteligente, agenda, tarefas, pomodoro) · Finanças: Resumo, Caixa e contas (saldo dos bancos, fatura por cartão, entradas previstas, salário líquido 2026 com INSS/IRRF e Lei 15.270), Lançamentos (origem, ações em lote, regras aprendidas), Orçamento (limites e metas), Assinaturas (recorrentes e aumentos), Imposto de Renda (deduções saúde/educação/PGBL), Bancos · Anotações · Calendário (contas a pagar, ciclo) · Marmitas (cardápio e lista de compras) · Treinos (academia/Wellhub, Strava, hábitos) · ⚙ Configurações (regras aprendidas, nomes próprios para transferências, backup/exportação).
+Visão Geral (resumo inteligente, agenda, tarefas, pomodoro) · Arquivos (pastinha tipo Drive) · Finanças: Resumo, Caixa e contas (saldo dos bancos, fatura por cartão, entradas previstas, salário líquido 2026 com INSS/IRRF e Lei 15.270), Lançamentos (origem, ações em lote, regras aprendidas), Orçamento (limites e metas), Assinaturas (recorrentes e aumentos), Imposto de Renda (deduções saúde/educação/PGBL), Bancos · Anotações · Calendário (contas a pagar, ciclo) · Marmitas (cardápio e lista de compras) · Treinos (academia/Wellhub, Strava, hábitos) · ⚙ Configurações (regras aprendidas, nomes próprios para transferências, backup/exportação).
 
 ## Decisões já tomadas
 - VR/VA não é controlado no painel (só o desconto de 10% entra no cálculo do salário líquido).

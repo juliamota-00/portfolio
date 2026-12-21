@@ -126,3 +126,14 @@ window.montarDemo = function () {
   void mesTx;
   return docs;
 };
+
+// Arquivos de exemplo para a aba Arquivos da demonstração (desenhos simples, nada real).
+window.montarArquivosDemo = function () {
+  const svg = (fundo, texto) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420"><rect width="600" height="420" fill="${fundo}"/><text x="300" y="220" font-family="sans-serif" font-size="34" text-anchor="middle" fill="#2e2629">${texto}</text></svg>`);
+  const dias = n => new Date(Date.now() - n * 864e5).toISOString();
+  return [
+    { caminho: 'demo/1_Nota fiscal geladeira.svg', nome: 'Nota fiscal geladeira.svg', tamanho: 182000, tipo: 'image/svg+xml', criado: dias(1), url: svg('#e3effb', 'Nota fiscal (exemplo)') },
+    { caminho: 'demo/2_Carteirinha do convenio.svg', nome: 'Carteirinha do convênio.svg', tamanho: 95000, tipo: 'image/svg+xml', criado: dias(6), url: svg('#e0f5ea', 'Carteirinha (exemplo)') },
+    { caminho: 'demo/3_Contrato aluguel.txt', nome: 'Contrato aluguel.txt', tamanho: 4200, tipo: 'text/plain', criado: dias(20), url: 'data:text/plain;charset=utf-8,' + encodeURIComponent('Contrato de exemplo da demonstração.') }
+  ];
+};
