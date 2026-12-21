@@ -866,10 +866,6 @@ body { padding-left: var(--side-w); }
           </div>
         </div>
         <div class="side-card">
-          <div class="side-title">Google e Apple</div>
-          <div id="google-card"></div>
-        </div>
-        <div class="side-card">
           <div class="side-title">Próximos 30 dias</div>
           <div id="upcoming"></div>
         </div>
@@ -887,6 +883,7 @@ body { padding-left: var(--side-w); }
 
   <!-- DADOS -->
   <div class="tab-content" id="tab-dados">
+    <div class="data-card"><h3>Google Agenda e Calendário da Apple</h3><div id="google-card"></div></div>
     <div id="cfg-regras"></div>
     <div class="data-card">
       <h3>Backup</h3>
@@ -3699,6 +3696,7 @@ async function preencherDatasBanco() {
 }
 let regrasAbertas = false;
 function renderConfig() {
+  renderGoogleCard();
   const el = document.getElementById('cfg-regras'); if (!el) return;
   // Mais recentes primeiro: pela data em que aprendeu; as antigas (sem data) pela ordem em que foram guardadas.
   const R = Object.entries(state.regras || {}).map((r, i) => [r, i]).sort((a, b) => ((b[0][1].em || 0) - (a[0][1].em || 0)) || (b[1] - a[1])).map(x => x[0]);
@@ -3766,7 +3764,7 @@ async function googleAtualizar(quieto) {
 }
 async function googleSair() {
   if (!(await confirmar('Desligar as agendas de fora deste painel? Nada é apagado no Google nem na Apple, só some daqui.', { ok: 'Desligar', danger: true }))) return;
-  try { await apiPainel('/api/agenda', { sair: true }); montarGoogle(null); redesenharGoogle(); } catch (e) { avisar(e.message); }
+  try { await apiPainel('/api/agenda', { sair: true }); montarGoogle(null); redesenharGoogle(); renderGoogleCard(); } catch (e) { avisar(e.message); }
 }
 function htmlLigarAgenda(titulo) {
   const a = 'target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;"';
