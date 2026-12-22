@@ -992,7 +992,8 @@ function aprenderRegra(desc, dados, idsIgnorar) {
 
 // ---- Gastos do casal: quanto é a parte do parceiro e quanto ele já mandou ----
 function contaCasal(lista) {
-  const gastos = soma(lista.filter(e => e.casal && e.tipo === 'saida' && !e.reembolso));
+  // Estorno de compra do casal que veio como entrada (ex.: pedido cancelado) abate o gasto.
+  const gastos = soma(lista.filter(e => e.casal && e.tipo === 'saida' && !e.reembolso)) - soma(lista.filter(e => e.casal && e.tipo === 'entrada' && ehCatReembolso(e.categoria)));
   const pago = -soma(lista.filter(e => e.casal && e.reembolso));
   const parte = Math.round(gastos / 2 * 100) / 100;
   return { gastos, parte, pago, falta: Math.round((parte - pago) * 100) / 100 };
