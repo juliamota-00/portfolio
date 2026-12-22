@@ -44,6 +44,7 @@ window.montarDemo = function () {
     if (m === 0) L(m, 'Investimento - reserva', 600, 'Investimentos', { payment: 'pix' });
     // Reembolsos: o parceiro manda a metade dele dos gastos do casal; amiga devolve parte de um gasto. Abatem o gasto em vez de virar renda.
     if (!atual) L(m, 'Pix recebido Rafael Exemplo', -Math.round((180 * var_(2) + 320 * var_(3)) / 2), 'Reembolso do casal', { payment: 'pix', casal: true, reembolso: true });
+    if (m === -1) L(m, 'Pizza no app (Rafael pagou, minha metade)', 45, 'Alimentação › Restaurantes e delivery', { payment: 'pix', casal: true, pagoParceiro: true });
     if (m === -1) { L(m, 'Sorveteria', 32, 'Alimentação › Doces e guloseimas', { payment: 'credito' }); L(m, 'Pix recebido Bia Exemplo (metade do sorvete)', -16, 'Alimentação › Doces e guloseimas', { payment: 'pix', reembolso: true }); }
   }
   const uid = () => ++uidN;
