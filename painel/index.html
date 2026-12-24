@@ -376,6 +376,7 @@ body.priv #caixa-root input[type=number], body.priv #caixa-root .home-snippet, b
 .folha-corpo { outline: none; min-height: 200mm; }
 .folha-corpo h2 { font: 400 17pt 'Playfair Display', Georgia, serif; margin: 14px 0 6px; color: #2e2629; }
 .folha-corpo h3 { font-size: 12pt; color: #7c2d46; margin: 14px 0 4px; }
+.folha-corpo a { color: #9c3d5b; cursor: pointer; overflow-wrap: anywhere; }
 .folha-corpo p { margin: 4px 0; } .folha-corpo ul, .folha-corpo ol { margin: 4px 0; padding-left: 22px; } .folha-corpo li { margin: 2px 0; }
 .folha-corpo table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 10pt; } .folha-corpo td, .folha-corpo th { border: 1px solid #e3b3c1; padding: 4px 7px; text-align: left; vertical-align: top; } .folha-corpo th { background: #fff0f5; color: #7c2d46; }
 .folha-corpo:empty:before { content: 'Escreva aqui. Use a barra de cima para títulos, listas e marca-texto.'; color: #b9a2ad; }
@@ -3876,11 +3877,25 @@ function limparFolha(html) {
       else if (ok.includes(c.tagName)) { const el = document.createElement(c.tagName.toLowerCase()); if (c.colSpan > 1 && /^T[DH]$/.test(c.tagName)) el.colSpan = c.colSpan; walk(c, el); para.appendChild(el); }
       else if (c.tagName === 'SPAN' && /^(rgb|#)/i.test(c.style.backgroundColor || '') && !/transparent|rgba\(0, 0, 0, 0\)/.test(c.style.backgroundColor)) { const el = document.createElement('span'); el.style.backgroundColor = c.style.backgroundColor; walk(c, el); para.appendChild(el); }
       else if (c.tagName === 'H1') { const el = document.createElement('h2'); walk(c, el); para.appendChild(el); }
+      else if (c.tagName === 'A' && /^https?:\/\//i.test(c.getAttribute('href') || '')) { const el = document.createElement('a'); el.href = c.getAttribute('href'); el.target = '_blank'; el.rel = 'noopener'; walk(c, el); para.appendChild(el); }
       else if (!['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'IMG'].includes(c.tagName)) walk(c, para);
     }
   });
   walk(doc.body, out);
   return out.innerHTML;
+}
+// Endereços escritos como texto (https://…) viram links ao abrir a folha.
+function ligarLinks(el) {
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nos = [];
+  while (w.nextNode()) if (/https?:\/\//i.test(w.currentNode.data) && !w.currentNode.parentElement.closest('a')) nos.push(w.currentNode);
+  nos.forEach(no => {
+    const f = document.createDocumentFragment();
+    no.data.split(/(https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)\]])/i).forEach((t, i) => {
+      if (i % 2) { const a = document.createElement('a'); a.href = t; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t; f.appendChild(a); }
+      else if (t) f.appendChild(document.createTextNode(t));
+    });
+    no.replaceWith(f);
+  });
 }
 function renderFolhas() { renderNotas(); }
 async function novaFolha(titulo, html, extra, board) {
@@ -3916,6 +3931,11 @@ function folhaOverlay() {
     ev.preventDefault();
     if (h) document.execCommand('insertHTML', false, limparFolha(h)); else document.execCommand('insertText', false, ev.clipboardData.getData('text/plain'));
   });
+  // Dentro de um texto editável o navegador não segue links sozinho.
+  ov.querySelector('#folha-corpo').addEventListener('click', ev => {
+    const a = ev.target.closest('a[href]'); if (!a) return;
+    ev.preventDefault(); window.open(a.href, '_blank', 'noopener');
+  });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('show')) fecharFolha(); });
   return ov;
 }
@@ -3924,7 +3944,7 @@ function abrirFolha(id) {
   folhaAberta = id;
   const ov = folhaOverlay();
   ov.querySelector('#folha-titulo').value = n.title || '';
-  ov.querySelector('#folha-corpo').innerHTML = n.html || '';
+  ov.querySelector('#folha-corpo').innerHTML = n.html || ''; ligarLinks(ov.querySelector('#folha-corpo'));
   ov.querySelector('#folha-board').value = n.board;
   ov.querySelector('#folha-imp').style.color = n.important ? '#e3b3c1' : '';
   ov.classList.add('show'); ov.scrollTop = 0; document.body.style.overflow = 'hidden';
