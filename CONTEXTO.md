@@ -12,10 +12,15 @@ Cole este arquivo (ou o link do repositório) numa conversa nova para retomar de
 ## Páginas
 | Caminho | O que é |
 |---|---|
-| `/` (`index.html`) | Portfólio/currículo. PT e EN com botão PT/EN (dicionário EN no fim do arquivo, atributos `data-i18n`). |
+| `/` (`index.html`) | Perfil profissional: qualificações, trajetória, projetos, estudos e notícias. |
+| `/operacoes/` | Importação: três modalidades, tributos, exemplo de custo, benefícios (TTD, Fundap, ex-tarifário, REIDI…) e termos explicados. Regras revisadas em 12/2026. |
+| `/reforma/` | Cronograma da reforma, impactos e notícias. |
+| `/servicos/` | Serviços para empresas, MEI e pessoa física (saiu da página inicial; `/#servicos` redireciona para cá). Link só no rodapé. |
 | `/entrar/` | Login (Supabase Auth). "Primeiro acesso" chama `/api/setup`. |
 | `/painel/` | Painel pessoal (um único `painel/index.html`). |
 | `/painel/?demo=1` | Demonstração pública com dados inventados (`painel/demo.js`), sem login, nada é salvo. |
+
+Páginas públicas usam `site.css` e `site.js`. Português no HTML e inglês no atributo `data-en` do mesmo elemento: ao mudar um texto, mudar os dois. Link direto em inglês: `?lang=en`.
 
 ## Como o painel guarda dados
 `painel/supa.js` imita a interface `window.claude.use('db' | 'user' | 'downloads')` gravando no Supabase.
