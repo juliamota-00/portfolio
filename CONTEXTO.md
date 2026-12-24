@@ -12,7 +12,7 @@ Cole este arquivo (ou o link do repositório) numa conversa nova para retomar de
 ## Páginas
 | Caminho | O que é |
 |---|---|
-| `/` (`index.html`) | Perfil profissional: qualificações, trajetória, projetos, estudos e notícias. |
+| `/` (`index.html`) | Perfil profissional: projetos, estudos, qualificações e notícias, nessa ordem. A trajetória fica só no currículo em PDF (pedido da Ju). |
 | `/operacoes/` | Importação: três modalidades, tributos, exemplo de custo, benefícios (TTD, Fundap, ex-tarifário, REIDI…) e termos explicados. Regras revisadas em 12/2026. |
 | `/reforma/` | Cronograma da reforma, impactos e notícias. |
 | `/servicos/` | Serviços para empresas, MEI e pessoa física (saiu da página inicial; `/#servicos` redireciona para cá). Botão na abertura, no menu e no rodapé. |
