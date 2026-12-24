@@ -14,7 +14,7 @@ Cole este arquivo (ou o link do repositório) numa conversa nova para retomar de
 |---|---|
 | `/` (`index.html`) | Perfil profissional: projetos, estudos, qualificações e notícias, nessa ordem. A trajetória fica só no currículo em PDF (pedido da Ju). |
 | `/operacoes/` | Importação: três modalidades, tributos, exemplo de custo, benefícios (TTD, Fundap, ex-tarifário, REIDI…) e termos explicados. Regras revisadas em 12/2026. |
-| `/reforma/` | Cronograma da reforma, impactos e notícias. |
+| `/reforma/` | Cronograma da reforma, impactos e notícias. Datas e alíquotas são texto fixo (também em `/operacoes/`). Em 24/12/2026: início da cobrança em 1º/3/2027 (acordo homologado no STF, ADIs 8.053 e 8.071, falta o Plenário); se mudar, corrigir as duas páginas em PT e EN. |
 | `/servicos/` | Serviços para empresas, MEI e pessoa física (saiu da página inicial; `/#servicos` redireciona para cá). Botão na abertura, no menu e no rodapé. |
 | `/entrar/` | Login (Supabase Auth). "Primeiro acesso" chama `/api/setup`. |
 | `/painel/` | Painel pessoal (um único `painel/index.html`). |
